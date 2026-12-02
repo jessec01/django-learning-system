@@ -2,6 +2,30 @@ class DomainError(Exception):
     pass
 
 
+class ValueObjectException(DomainError):
+    pass
+
+
+class FirstNameException(ValueObjectException):
+    pass
+
+
+class LastNameException(ValueObjectException):
+    pass
+
+
+class PhoneException(ValueObjectException):
+    pass
+
+
+class EmailException(ValueObjectException):
+    pass
+
+
+class PasswordException(ValueObjectException):
+    pass
+
+
 class EntityException(DomainError):
     pass
 
