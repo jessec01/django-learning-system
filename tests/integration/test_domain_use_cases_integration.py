@@ -132,7 +132,9 @@ class FictionPersonUseCases:
     def __init__(self, repo: SqlitePersonRepository) -> None:
         self.repo = repo
 
-    def _build_vo_and_person(self, dto: RegisterPersonDTO | UpdateProfileDTO) -> tuple[ValueObjectPerson, Person]:
+    def _build_vo_and_person(
+        self, dto: RegisterPersonDTO | UpdateProfileDTO
+    ) -> tuple[ValueObjectPerson, Person]:
         # 1. Validación de Value Object (dispara ValueObjectException si falla formato/rango)
         vo = ValueObjectPerson(
             username=dto.username,
@@ -173,7 +175,9 @@ class FictionPersonUseCases:
         actor.validate_active_entities_person()
         return self.register_person(dto)
 
-    def update_profile(self, actor: Person, target_username: str, dto: UpdateProfileDTO) -> Person:
+    def update_profile(
+        self, actor: Person, target_username: str, dto: UpdateProfileDTO
+    ) -> Person:
         actor.validate_active_entities_person()
         target = self.repo.get_by_username(target_username)
         if target is None:
@@ -242,7 +246,7 @@ class TestDomainUseCasesIntegration(unittest.TestCase):
         Flujo completo: register -> login -> create_person (actor activo) ->
         search_person -> update_profile (propio y existente) -> delete_person.
         """
-        actor = self.uc.register_person(self.base_dto)
+        self.uc.register_person(self.base_dto)
         logged = self.uc.login_person(
             LoginPersonDTO(username="gperozo", password="SecretPassword123")
         )
