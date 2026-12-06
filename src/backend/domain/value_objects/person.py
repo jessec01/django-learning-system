@@ -6,11 +6,13 @@ from backend.domain.errors.identity_errors import (
     LastNameException,
     PasswordException,
     PhoneException,
+    UsernameException,
 )
 
 
 @dataclass(frozen=True, slots=True)
 class ValueObjectPerson:
+    username: str
     first_name: str
     last_name: str
     email: str
@@ -18,11 +20,25 @@ class ValueObjectPerson:
     password: str = field(repr=False)
 
     def __post_init__(self):
+        _validate_username(self.username)
         _validate_first_name(self.first_name)
         _validate_last_name(self.last_name)
         _validate_email(self.email)
         _validate_phone(self.phone)
         _validate_password(self.password)
+
+
+def _validate_username(username: str):
+    if isinstance(username, str) is False:
+        raise UsernameException("Username must be a string")
+    if (username.strip()) != username:
+        raise UsernameException("Username must not contain whitespace")
+    if not username:
+        raise UsernameException("Username is required")
+    if len(username) < 2:
+        raise UsernameException("Username must be at least 2 characters long")
+    if len(username) > 50:
+        raise UsernameException("Username must be at most 50 characters long")
 
 
 def _validate_first_name(first_name: str):

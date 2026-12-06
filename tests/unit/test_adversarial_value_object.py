@@ -28,6 +28,7 @@ from backend.domain.value_objects.person import (
 class TestAdversarialValueObject(unittest.TestCase):
     def _make_vo(self, **overrides) -> ValueObjectPerson:
         data = {
+            "username": "jcastillo",
             "first_name": "Jesse",
             "last_name": "Castillo",
             "email": "[EMAIL_ADDRESS]",

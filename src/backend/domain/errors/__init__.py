@@ -9,6 +9,7 @@ from .identity_errors import (
     PersonInactiveException,
     PersonVisibleException,
     PhoneException,
+    UsernameException,
     ValueObjectException,
 )
 
@@ -23,5 +24,6 @@ __all__ = [
     "PersonInactiveException",
     "PersonVisibleException",
     "PhoneException",
+    "UsernameException",
     "ValueObjectException",
 ]

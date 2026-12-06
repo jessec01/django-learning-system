@@ -135,6 +135,7 @@ class FictionPersonUseCases:
     def _build_vo_and_person(self, dto: RegisterPersonDTO | UpdateProfileDTO) -> tuple[ValueObjectPerson, Person]:
         # 1. Validación de Value Object (dispara ValueObjectException si falla formato/rango)
         vo = ValueObjectPerson(
+            username=dto.username,
             first_name=dto.first_name,
             last_name=dto.last_name,
             email=dto.email,
@@ -180,6 +181,7 @@ class FictionPersonUseCases:
 
         # 1. Validar nuevos datos en ValueObject antes de mutar entidad/BD
         vo = ValueObjectPerson(
+            username=dto.username,
             first_name=dto.first_name,
             last_name=dto.last_name,
             email=dto.email,
@@ -316,24 +318,23 @@ class TestDomainUseCasesIntegration(unittest.TestCase):
             self.uc.register_person(bad_vo_dto)
         self.assertNotIsInstance(vo_ctx.exception, EntityException)
 
-        # Fallo de Entidad (username vacío cuando VO pasó) -> EntityEmptyException, NO ValueObjectException
-        bad_entity_dto = RegisterPersonDTO(
-            username="   ",
-            first_name="Jesse",
-            last_name="Castillo",
-            email="jesse@example.com",
-            phone="+584241234567",
-            password="SecretPassword123",
-        )
+        # Fallo de Entidad (construcción directa de Person con username vacío) -> EntityEmptyException, NO ValueObjectException
         with self.assertRaises(EntityEmptyException) as ent_ctx:
-            self.uc.register_person(bad_entity_dto)
+            Person(
+                username="   ",
+                first_name="Jesse",
+                last_name="Castillo",
+                email="jesse@example.com",
+                phone="+584241234567",
+                password="SecretPassword123",
+            )
         self.assertNotIsInstance(ent_ctx.exception, ValueObjectException)
 
         # Fallo de regla de negocio en Entidad (sesión inactiva) -> PersonInactiveException
         actor = self.uc.register_person(self.base_dto)
         actor.desactive_person()
         with self.assertRaises(PersonInactiveException) as rule_ctx:
-            self.uc.create_person(actor, bad_entity_dto)
+            self.uc.create_person(actor, self.base_dto)
         self.assertIsInstance(rule_ctx.exception, PersonException)
         self.assertNotIsInstance(rule_ctx.exception, ValueObjectException)
 

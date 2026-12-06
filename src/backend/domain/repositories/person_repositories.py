@@ -1,6 +1,6 @@
 from typing import Protocol, runtime_checkable
 
-from src.backend.domain.entities.person import Person
+from ..entities.person import Person
 
 
 @runtime_checkable

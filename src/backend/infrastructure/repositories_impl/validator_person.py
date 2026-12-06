@@ -1,0 +1,120 @@
+import re
+from collections.abc import Iterable
+
+from pydantic import BaseModel, Field, ValidationError
+
+from backend.application.person.dtos import DTOInputPerson
+from backend.application.person.error import InterfaceValidateError
+
+_USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{2,50}$")
+_NAME_RE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ0-9 ]{2,50}$")
+_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+_PHONE_RE = re.compile(r"^\+[0-9]{12}$")
+
+
+class _PersonInputSchema(BaseModel):
+    first_name: str = Field(min_length=2, max_length=50)
+    last_name: str = Field(min_length=2, max_length=50)
+    username: str = Field(min_length=2, max_length=50)
+    email: str = Field(min_length=5, max_length=50)
+    password: str = Field(min_length=6, max_length=50)
+    phone: str = Field(min_length=13, max_length=13)
+
+
+class PersonRegisterValidator:
+    """Validador en doble capa: sanitización/regex primero y Pydantic después."""
+
+    def __init__(self, existing_records: Iterable | None = None) -> None:
+        self.existing_records = existing_records if existing_records is not None else ()
+
+    def validate_value(self, value: DTOInputPerson) -> DTOInputPerson:
+        if not isinstance(value, DTOInputPerson):
+            raise InterfaceValidateError("Se esperaba un DTOInputPerson")
+
+        # Capa 1: sanitización y regex por campo
+        clean_username = self._validate_username(value.username)
+        clean_email = self._validate_email(value.email)
+        clean_first_name = self._validate_first_name(value.first_name)
+        clean_last_name = self._validate_last_name(value.last_name)
+        clean_phone = self._validate_phone(value.phone)
+
+        if (
+            not isinstance(value.password, str)
+            or value.password.strip() != value.password
+        ):
+            raise InterfaceValidateError("Password inválido")
+
+        # Capa 2: validación de esquema con Pydantic sobre los datos limpios
+        try:
+            validated = _PersonInputSchema(
+                first_name=clean_first_name,
+                last_name=clean_last_name,
+                username=clean_username,
+                email=clean_email,
+                password=value.password,
+                phone=clean_phone,
+            )
+        except ValidationError as exc:
+            raise InterfaceValidateError(
+                f"Error de validación Pydantic: {exc}"
+            ) from exc
+
+        return DTOInputPerson(
+            first_name=validated.first_name,
+            last_name=validated.last_name,
+            username=validated.username,
+            email=validated.email,
+            password=validated.password,
+            phone=validated.phone,
+        )
+
+    def validate_unique_username(self, username: str) -> bool:
+        return not any(
+            getattr(record, "username", None) == username
+            for record in self.existing_records
+        )
+
+    def validate_unique_email(self, email: str) -> bool:
+        return not any(
+            getattr(record, "email", None) == email for record in self.existing_records
+        )
+
+    def _validate_username(self, username: str) -> str:
+        if not isinstance(username, str):
+            raise InterfaceValidateError("Username debe ser str")
+        cleaned = username.strip()
+        if not _USERNAME_RE.fullmatch(cleaned):
+            raise InterfaceValidateError(f"Username inválido: {username!r}")
+        return cleaned
+
+    def _validate_email(self, email: str) -> str:
+        if not isinstance(email, str):
+            raise InterfaceValidateError("Email debe ser str")
+        cleaned = email.strip().lower()
+        if len(cleaned) > 50 or not _EMAIL_RE.fullmatch(cleaned):
+            raise InterfaceValidateError(f"Email inválido: {email!r}")
+        return cleaned
+
+    def _validate_first_name(self, first_name: str) -> str:
+        if not isinstance(first_name, str):
+            raise InterfaceValidateError("First name debe ser str")
+        cleaned = first_name.strip()
+        if not _NAME_RE.fullmatch(cleaned):
+            raise InterfaceValidateError(f"First name inválido: {first_name!r}")
+        return cleaned
+
+    def _validate_last_name(self, last_name: str) -> str:
+        if not isinstance(last_name, str):
+            raise InterfaceValidateError("Last name debe ser str")
+        cleaned = last_name.strip()
+        if not _NAME_RE.fullmatch(cleaned):
+            raise InterfaceValidateError(f"Last name inválido: {last_name!r}")
+        return cleaned
+
+    def _validate_phone(self, phone: str) -> str:
+        if not isinstance(phone, str):
+            raise InterfaceValidateError("Phone debe ser str")
+        cleaned = phone.strip()
+        if not _PHONE_RE.fullmatch(cleaned):
+            raise InterfaceValidateError(f"Phone inválido: {phone!r}")
+        return cleaned

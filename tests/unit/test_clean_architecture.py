@@ -8,7 +8,7 @@ class TestCleanArchitecture(unittest.TestCase):
 
     REQUIRED_STRUCTURE = {
         "domain": ("value_objects", "entities", "errors", "repositories"),
-        "application": ("dtos", "interfaces", "use_cases"),
+        "application": ("person/dtos", "person/interfaces", "person/use_cases"),
         "infrastructure": ("database", "repositories_impl", "external_services", "server"),
         "presentation": ("middlewares", "controllers", "routes"),
     }

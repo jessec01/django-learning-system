@@ -6,6 +6,10 @@ class ValueObjectException(DomainError):
     pass
 
 
+class UsernameException(ValueObjectException):
+    pass
+
+
 class FirstNameException(ValueObjectException):
     pass
 
