@@ -1,10 +1,10 @@
 from typing import Protocol
 
-from ..dtos import DTOInputPerson
+from ..dtos import DTOInputRegisterPerson
 
 
-class ValidatePersonRegister(Protocol):
-    def validate_value(self, value: DTOInputPerson) -> bool:
+class IValidatePersonRegister(Protocol):
+    def validate_value(self, value: DTOInputRegisterPerson) -> bool:
         pass
 
     def validate_unique_username(self, username: str) -> bool:

@@ -3,12 +3,13 @@ import subprocess
 import time
 import unittest
 import urllib
+from typing import ClassVar
 from urllib import request
 
 
 class TestComposeE2E(unittest.TestCase):
     COMPOSE_FILE = "docker-compose.yml"
-    datalogs = {}  # noqa: RUF012
+    datalogs: ClassVar[dict] = {}
 
     @classmethod
     def setUpClass(cls):

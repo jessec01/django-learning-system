@@ -3,8 +3,8 @@ from collections.abc import Iterable
 
 from pydantic import BaseModel, Field, ValidationError
 
-from backend.application.person.dtos import DTOInputPerson
-from backend.application.person.error import InterfaceValidateError
+from backend.application.person.dtos import DTOInputRegisterPerson
+from backend.application.person.error import InterfaceIValidateError
 
 _USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{2,50}$")
 _NAME_RE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ0-9 ]{2,50}$")
@@ -27,9 +27,11 @@ class PersonRegisterValidator:
     def __init__(self, existing_records: Iterable | None = None) -> None:
         self.existing_records = existing_records if existing_records is not None else ()
 
-    def validate_value(self, value: DTOInputPerson) -> DTOInputPerson:
-        if not isinstance(value, DTOInputPerson):
-            raise InterfaceValidateError("Se esperaba un DTOInputPerson")
+    def validate_value(
+        self, value: DTOInputRegisterPerson
+    ) -> DTOInputRegisterPerson:
+        if not isinstance(value, DTOInputRegisterPerson):
+            raise InterfaceIValidateError("Se esperaba un DTOInputRegisterPerson")
 
         # Capa 1: sanitización y regex por campo
         clean_username = self._validate_username(value.username)
@@ -42,7 +44,7 @@ class PersonRegisterValidator:
             not isinstance(value.password, str)
             or value.password.strip() != value.password
         ):
-            raise InterfaceValidateError("Password inválido")
+            raise InterfaceIValidateError("Password inválido")
 
         # Capa 2: validación de esquema con Pydantic sobre los datos limpios
         try:
@@ -55,11 +57,11 @@ class PersonRegisterValidator:
                 phone=clean_phone,
             )
         except ValidationError as exc:
-            raise InterfaceValidateError(
+            raise InterfaceIValidateError(
                 f"Error de validación Pydantic: {exc}"
             ) from exc
 
-        return DTOInputPerson(
+        return DTOInputRegisterPerson(
             first_name=validated.first_name,
             last_name=validated.last_name,
             username=validated.username,
@@ -81,40 +83,40 @@ class PersonRegisterValidator:
 
     def _validate_username(self, username: str) -> str:
         if not isinstance(username, str):
-            raise InterfaceValidateError("Username debe ser str")
+            raise InterfaceIValidateError("Username debe ser str")
         cleaned = username.strip()
         if not _USERNAME_RE.fullmatch(cleaned):
-            raise InterfaceValidateError(f"Username inválido: {username!r}")
+            raise InterfaceIValidateError(f"Username inválido: {username!r}")
         return cleaned
 
     def _validate_email(self, email: str) -> str:
         if not isinstance(email, str):
-            raise InterfaceValidateError("Email debe ser str")
+            raise InterfaceIValidateError("Email debe ser str")
         cleaned = email.strip().lower()
         if len(cleaned) > 50 or not _EMAIL_RE.fullmatch(cleaned):
-            raise InterfaceValidateError(f"Email inválido: {email!r}")
+            raise InterfaceIValidateError(f"Email inválido: {email!r}")
         return cleaned
 
     def _validate_first_name(self, first_name: str) -> str:
         if not isinstance(first_name, str):
-            raise InterfaceValidateError("First name debe ser str")
+            raise InterfaceIValidateError("First name debe ser str")
         cleaned = first_name.strip()
         if not _NAME_RE.fullmatch(cleaned):
-            raise InterfaceValidateError(f"First name inválido: {first_name!r}")
+            raise InterfaceIValidateError(f"First name inválido: {first_name!r}")
         return cleaned
 
     def _validate_last_name(self, last_name: str) -> str:
         if not isinstance(last_name, str):
-            raise InterfaceValidateError("Last name debe ser str")
+            raise InterfaceIValidateError("Last name debe ser str")
         cleaned = last_name.strip()
         if not _NAME_RE.fullmatch(cleaned):
-            raise InterfaceValidateError(f"Last name inválido: {last_name!r}")
+            raise InterfaceIValidateError(f"Last name inválido: {last_name!r}")
         return cleaned
 
     def _validate_phone(self, phone: str) -> str:
         if not isinstance(phone, str):
-            raise InterfaceValidateError("Phone debe ser str")
+            raise InterfaceIValidateError("Phone debe ser str")
         cleaned = phone.strip()
         if not _PHONE_RE.fullmatch(cleaned):
-            raise InterfaceValidateError(f"Phone inválido: {phone!r}")
+            raise InterfaceIValidateError(f"Phone inválido: {phone!r}")
         return cleaned

@@ -2,23 +2,23 @@ from backend.domain import entities
 from backend.domain.value_objects.person import ValueObjectPerson
 
 from ....domain.repositories import IPersonRepository
-from ..dtos import DTOInputPerson, DTOOutputPerson
-from ..error import InterfaceHasheoError, InterfaceValidateError
-from ..interfaces import Hasheo, ValidatePersonRegister
+from ..dtos import DTOInputRegisterPerson, DTOOutputRegisterPerson
+from ..error import InterfaceIHasherError, InterfaceIValidateError
+from ..interfaces import IHasher, IValidatePersonRegister
 
 
 class RegisterPersonUseCase:
     def __init__(
         self,
         register_repository: IPersonRepository,
-        hasheo: Hasheo,
-        validator_person: ValidatePersonRegister,
+        hasheo: IHasher,
+        validator_person: IValidatePersonRegister,
     ):
         self.register_repository = register_repository
         self.hasheo = hasheo
         self.validator_person = validator_person
 
-    def execute(self, person: DTOInputPerson) -> None:
+    def execute(self, person: DTOInputRegisterPerson) -> None:
         person_validator = self.validator_person.validate_value(person)
         is_unique_username = self.validator_person.validate_unique_username(
             person_validator.username
@@ -27,12 +27,12 @@ class RegisterPersonUseCase:
             person_validator.email
         )
         if not is_unique_username:
-            raise InterfaceValidateError("Username already exists")
+            raise InterfaceIValidateError("Username already exists")
         if not is_unique_email:
-            raise InterfaceValidateError("Email already exists")
+            raise InterfaceIValidateError("Email already exists")
         password_validator = self.hasheo.validate_password(person.password)
         if not password_validator:
-            raise InterfaceHasheoError("Invalid password")
+            raise InterfaceIHasherError("Invalid password")
 
         person_clean = ValueObjectPerson(
             username=person_validator.username,
@@ -53,7 +53,7 @@ class RegisterPersonUseCase:
             phone=person_clean.phone,
         )
         self.register_repository.create_person(new_person)
-        return DTOOutputPerson(
+        return DTOOutputRegisterPerson(
             new_person.username,
             new_person.email,
             new_person.first_name,

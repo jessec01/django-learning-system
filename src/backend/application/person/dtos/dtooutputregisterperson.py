@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 
 @dataclass
-class DTOOutputPerson:
+class DTOOutputRegisterPerson:
     username: str
     email: str
     first_name: str

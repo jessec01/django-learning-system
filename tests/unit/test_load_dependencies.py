@@ -1,7 +1,6 @@
 # tests/unit/testsloaddependencies
-from os import name
-import unittest
 import tomllib
+import unittest
 
 
 class TestLoadDependencies(unittest.TestCase):
@@ -48,4 +47,3 @@ class TestLoadDependencies(unittest.TestCase):
             self.assertIsInstance(project["optional-dependencies"], dict)
         else:
             self.assertIsInstance(project["dependencies"], list)
-        

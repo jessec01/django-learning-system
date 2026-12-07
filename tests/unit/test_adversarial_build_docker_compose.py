@@ -7,16 +7,18 @@ from pathlib import Path
 
 class TestAdversarialBuildDockerCompose(unittest.TestCase):
     COMPOSE_FILE = Path("docker-compose.yml")
-    WEAK_PASSWORDS = {
-        "1234",
-        "123456",
-        "admin",
-        "password",
-        "password_seguro",
-        "postgres",
-        "root",
-        "secret",
-    }
+    WEAK_PASSWORDS = frozenset(
+        {
+            "1234",
+            "123456",
+            "admin",
+            "password",
+            "password_seguro",
+            "postgres",
+            "root",
+            "secret",
+        }
+    )
     SENSITIVE_KEYS = (
         "PASSWORD",
         "SECRET",

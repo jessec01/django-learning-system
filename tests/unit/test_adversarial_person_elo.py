@@ -64,9 +64,8 @@ class TestAdversarialPersonElo(unittest.TestCase):
             {"password": ""},
             {"first_name": "   "},
         ):
-            with self.subTest(bad_data=bad_data):
-                with self.assertRaises(DomainError):
-                    self._register_person(**bad_data)
+            with self.subTest(bad_data=bad_data), self.assertRaises(DomainError):
+                self._register_person(**bad_data)
 
     def test_intermediate_uc_login_and_session_lifecycle(self):
         """

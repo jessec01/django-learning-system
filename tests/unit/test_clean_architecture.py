@@ -1,19 +1,20 @@
 import ast
 import unittest
 from pathlib import Path
+from typing import ClassVar
 
 
 class TestCleanArchitecture(unittest.TestCase):
     BACKEND_ROOT = Path("src/backend")
 
-    REQUIRED_STRUCTURE = {
+    REQUIRED_STRUCTURE: ClassVar[dict[str, tuple[str, ...]]] = {
         "domain": ("value_objects", "entities", "errors", "repositories"),
         "application": ("person/dtos", "person/interfaces", "person/use_cases"),
         "infrastructure": ("database", "repositories_impl", "external_services", "server"),
         "presentation": ("middlewares", "controllers", "routes"),
     }
 
-    FRAMEWORK_IMPORTS = {
+    FRAMEWORK_IMPORTS: ClassVar[set[str]] = {
         "django",
         "rest_framework",
         "psycopg2",

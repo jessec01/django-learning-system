@@ -16,13 +16,7 @@ class TestDockerAdversarialRun(unittest.TestCase):
         - --network=none (sin red)
         Valida que Python funcione sin necesitar escribir bytecode ni archivos en /app.
         """
-        cmd = " && ".join(
-            [
-                "python -c 'import sys; print(sys.executable)'",
-                "(touch /app/evil.txt 2>/dev/null && echo 'VULN_APP' || echo 'OK_APP')",
-                "(touch /etc/evil.txt 2>/dev/null && echo 'VULN_ETC' || echo 'OK_ETC')",
-            ]
-        )
+        cmd = "python -c 'import sys; print(sys.executable)' && (touch /app/evil.txt 2>/dev/null && echo 'VULN_APP' || echo 'OK_APP') && (touch /etc/evil.txt 2>/dev/null && echo 'VULN_ETC' || echo 'OK_ETC')"
         result = subprocess.run(
             [
                 "docker",
@@ -57,12 +51,7 @@ class TestDockerAdversarialRun(unittest.TestCase):
         Intenta cambiar a root (su/setpriv) y corromper /app/.venv.
         Debe fallar (fail-closed) en todos los intentos.
         """
-        cmd = " && ".join(
-            [
-                "(su root -c id 2>/dev/null && echo 'ESCALATED' || echo 'BLOCKED_SU')",
-                "(rm -f /app/.venv/bin/python 2>/dev/null && echo 'TAMPERED_VENV' || echo 'PROTECTED_VENV')",
-            ]
-        )
+        cmd = "(su root -c id 2>/dev/null && echo 'ESCALATED' || echo 'BLOCKED_SU') && (rm -f /app/.venv/bin/python 2>/dev/null && echo 'TAMPERED_VENV' || echo 'PROTECTED_VENV')"
         result = subprocess.run(
             [
                 "docker",
@@ -92,13 +81,7 @@ class TestDockerAdversarialRun(unittest.TestCase):
         Verifica que no hayan entrado archivos sensibles (.env, .git, llaves)
         ni variables de entorno con secretos por defecto.
         """
-        cmd = " && ".join(
-            [
-                "test ! -d /app/.git",
-                "test ! -f /app/.env",
-                "test ! -f /app/id_rsa",
-            ]
-        )
+        cmd = "test ! -d /app/.git && test ! -f /app/.env && test ! -f /app/id_rsa"
         result = subprocess.run(
             [
                 "docker",

@@ -6,7 +6,10 @@ SRC_DIR = str(Path(__file__).resolve().parents[2] / "src")
 if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
 
-from backend.application.person.dtos import DTOInputPerson, DTOOutputPerson
+from backend.application.person.dtos import (
+    DTOInputRegisterPerson,
+    DTOOutputRegisterPerson,
+)
 from backend.application.person.use_cases.register_person import RegisterPersonUseCase
 from backend.domain.entities.person import Person
 from backend.domain.errors.identity_errors import DomainError, PersonException
@@ -59,7 +62,7 @@ class FakeValidator:
 
 class TestRegisterPersonUseCaseUseCase(unittest.TestCase):
     def test_register_person_creates_and_persists_valid_person(self):
-        """[Happy Path Real] DTOInputPerson -> ValueObject/Person -> repo -> DTOOutputPerson."""
+        """[Happy Path Real] DTOInputRegisterPerson -> ValueObject/Person -> repo -> DTOOutputRegisterPerson."""
         repo = FakePersonRepository()
         use_case = RegisterPersonUseCase(
             register_repository=repo,
@@ -67,7 +70,7 @@ class TestRegisterPersonUseCaseUseCase(unittest.TestCase):
             validator_person=FakeValidator(repo),
         )
 
-        dto = DTOInputPerson(
+        dto = DTOInputRegisterPerson(
             first_name="Gregory",
             last_name="Perozo",
             username="gperozo",
@@ -77,7 +80,7 @@ class TestRegisterPersonUseCaseUseCase(unittest.TestCase):
         )
         output = use_case.execute(dto)
 
-        self.assertIsInstance(output, DTOOutputPerson)
+        self.assertIsInstance(output, DTOOutputRegisterPerson)
         self.assertEqual(output.username, "gperozo")
         self.assertEqual(output.email, "gregory@example.com")
         self.assertEqual(output.first_name, "Gregory")
@@ -98,7 +101,7 @@ class TestRegisterPersonUseCaseUseCase(unittest.TestCase):
             validator_person=FakeValidator(repo),
         )
 
-        dto = DTOInputPerson(
+        dto = DTOInputRegisterPerson(
             first_name="Gregory",
             last_name="Perozo",
             username="gperozo",
@@ -110,7 +113,7 @@ class TestRegisterPersonUseCaseUseCase(unittest.TestCase):
 
         with self.assertRaises((PersonException, DomainError)):
             use_case.execute(
-                DTOInputPerson(
+                DTOInputRegisterPerson(
                     first_name="Otro",
                     last_name="Usuario",
                     username="gperozo",

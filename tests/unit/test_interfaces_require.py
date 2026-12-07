@@ -8,8 +8,11 @@ SRC_DIR = str(Path(__file__).resolve().parents[2] / "src")
 if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
 
-from backend.application.person.dtos import DTOInputPerson, DTOOutputPerson
-from backend.application.person.interfaces import Hasheo, ValidatePersonRegister
+from backend.application.person.dtos import (
+    DTOInputRegisterPerson,
+    DTOOutputRegisterPerson,
+)
+from backend.application.person.interfaces import IHasher, IValidatePersonRegister
 from backend.application.person.use_cases.register_person import RegisterPersonUseCase
 from backend.domain.entities.person import Person
 from backend.domain.errors.identity_errors import DomainError, PersonException
@@ -74,21 +77,21 @@ class FakeValidatePersonRegister:
 class TestInterfacesRequire(unittest.TestCase):
     def test_required_ports_contracts_exist_and_are_protocols(self):
         """
-        [Requerimiento 1] Valida que IPersonRepository, Hasheo y ValidatePersonRegister
+        [Requerimiento 1] Valida que IPersonRepository, IHasher y IValidatePersonRegister
         sean Protocol reales y tengan sus métodos esperados.
         """
-        for proto in (IPersonRepository, Hasheo, ValidatePersonRegister):
+        for proto in (IPersonRepository, IHasher, IValidatePersonRegister):
             self.assertTrue(
                 issubclass(proto, Protocol) or getattr(proto, "_is_protocol", False),
                 msg=f"{proto.__name__} debe ser un Protocol.",
             )
 
         self.assertTrue(hasattr(IPersonRepository, "create_person"))
-        self.assertTrue(hasattr(Hasheo, "validate_password"))
-        self.assertTrue(hasattr(Hasheo, "hash_password"))
-        self.assertTrue(hasattr(ValidatePersonRegister, "validate_value"))
-        self.assertTrue(hasattr(ValidatePersonRegister, "validate_unique_username"))
-        self.assertTrue(hasattr(ValidatePersonRegister, "validate_unique_email"))
+        self.assertTrue(hasattr(IHasher, "validate_password"))
+        self.assertTrue(hasattr(IHasher, "hash_password"))
+        self.assertTrue(hasattr(IValidatePersonRegister, "validate_value"))
+        self.assertTrue(hasattr(IValidatePersonRegister, "validate_unique_username"))
+        self.assertTrue(hasattr(IValidatePersonRegister, "validate_unique_email"))
 
     def test_absurd_use_case_cannot_work_without_injected_ports(self):
         """
@@ -112,14 +115,14 @@ class TestInterfacesRequire(unittest.TestCase):
         RegisterPersonUseCase debe:
         1. Validar con validator_person.
         2. Hashear password con hasheo.hash_password() (nunca guardar texto plano).
-        3. Construir y enviar una instancia real de Person (NO DTOInputPerson) al repo.
-        4. Retornar DTOOutputPerson con cada campo en su atributo correcto.
+        3. Construir y enviar una instancia real de Person (NO DTOInputRegisterPerson) al repo.
+        4. Retornar DTOOutputRegisterPerson con cada campo en su atributo correcto.
         """
         repo = StrictFakePersonRepo()
         hasheo = FakeHasheo()
         validator = FakeValidatePersonRegister(repo)
 
-        dto = DTOInputPerson(
+        dto = DTOInputRegisterPerson(
             first_name="Gregory",
             last_name="Perozo",
             username="gperozo",
@@ -134,7 +137,7 @@ class TestInterfacesRequire(unittest.TestCase):
         )
         output = uc.execute(dto)
 
-        self.assertIsInstance(output, DTOOutputPerson)
+        self.assertIsInstance(output, DTOOutputRegisterPerson)
         self.assertEqual(output.username, "gperozo")
         self.assertEqual(output.email, "gregory@example.com")
         self.assertEqual(output.first_name, "Gregory")
@@ -159,7 +162,7 @@ class TestInterfacesRequire(unittest.TestCase):
             validator_person=validator,
         )
 
-        dto = DTOInputPerson(
+        dto = DTOInputRegisterPerson(
             first_name="Gregory",
             last_name="Perozo",
             username="gperozo",

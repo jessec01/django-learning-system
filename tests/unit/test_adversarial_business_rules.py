@@ -79,9 +79,8 @@ class AdversarialBusinessRules(unittest.TestCase):
                 "password": "hashed_secret_value",
                 **overrides,
             }
-            with self.subTest(overrides=overrides):
-                with self.assertRaises(DomainError):
-                    Person(**kwargs)
+            with self.subTest(overrides=overrides), self.assertRaises(DomainError):
+                Person(**kwargs)
 
     def test_encapsulation_blocks_direct_state_bypass(self):
         """

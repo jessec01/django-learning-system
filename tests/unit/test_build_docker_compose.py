@@ -1,5 +1,5 @@
-import unittest
 import subprocess
+import unittest
 
 
 class TestBuildDockerCompose(unittest.TestCase):

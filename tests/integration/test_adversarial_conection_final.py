@@ -1,3 +1,4 @@
+import http.client
 import json
 import os
 import socket
@@ -86,7 +87,7 @@ class TestAdversarialConnectionFinal(unittest.TestCase):
                 if err.code < 500:
                     return
                 last_err = err
-            except Exception as err:
+            except (urllib.error.URLError, OSError, http.client.HTTPException) as err:
                 last_err = err
             time.sleep(interval)
         raise TimeoutError(f"Proxy no respondió a tiempo: {last_err}")
@@ -116,7 +117,9 @@ class TestAdversarialConnectionFinal(unittest.TestCase):
                 msg=f"CRÍTICO: '{svc}' está corriendo como root (UID 0).",
             )
 
-        with self.assertRaises(OSError, msg="El puerto 8000 de gunicorn no debe exponerse al host."):
+        with self.assertRaises(
+            OSError, msg="El puerto 8000 de gunicorn no debe exponerse al host."
+        ):
             sock = socket.create_connection(("127.0.0.1", 8000), timeout=2)
             sock.close()
 
@@ -128,27 +131,7 @@ class TestAdversarialConnectionFinal(unittest.TestCase):
         - Resolver DNS externo (google.com)
         - Descargar por HTTPS (https://www.google.com)
         """
-        probe_py = "\n".join(
-            [
-                "import socket, urllib.request",
-                "try:",
-                "    s = socket.create_connection(('1.1.1.1', 80), timeout=2)",
-                "    s.close()",
-                "    print('VULN_TCP')",
-                "except OSError:",
-                "    print('BLOCKED_TCP')",
-                "try:",
-                "    socket.getaddrinfo('google.com', 443)",
-                "    print('VULN_DNS')",
-                "except OSError:",
-                "    print('BLOCKED_DNS')",
-                "try:",
-                "    urllib.request.urlopen('https://www.google.com', timeout=2)",
-                "    print('VULN_HTTP')",
-                "except Exception:",
-                "    print('BLOCKED_HTTP')",
-            ]
-        )
+        probe_py = "import socket, urllib.request\ntry:\n    s = socket.create_connection(('1.1.1.1', 80), timeout=2)\n    s.close()\n    print('VULN_TCP')\nexcept OSError:\n    print('BLOCKED_TCP')\ntry:\n    socket.getaddrinfo('google.com', 443)\n    print('VULN_DNS')\nexcept OSError:\n    print('BLOCKED_DNS')\ntry:\n    urllib.request.urlopen('https://www.google.com', timeout=2)\n    print('VULN_HTTP')\nexcept Exception:\n    print('BLOCKED_HTTP')"
         res = self._exec_in("web", ["python", "-c", probe_py])
         self.assertEqual(res.returncode, 0, msg=res.stderr)
         self.assertIn("BLOCKED_TCP", res.stdout)
@@ -173,21 +156,7 @@ class TestAdversarialConnectionFinal(unittest.TestCase):
         - NoNewPrivs sea 1
         - El sistema de archivos raíz sea solo lectura (/app y /etc bloqueados)
         """
-        check_py = "\n".join(
-            [
-                "from pathlib import Path",
-                "status = Path('/proc/self/status').read_text()",
-                "for line in status.splitlines():",
-                "    if line.startswith(('CapEff:', 'NoNewPrivs:')):",
-                "        print(line)",
-                "for target in ('/app/pwned.txt', '/etc/pwned.txt'):",
-                "    try:",
-                "        Path(target).write_text('x')",
-                "        print('VULN_WRITE', target)",
-                "    except OSError:",
-                "        print('BLOCKED_WRITE', target)",
-            ]
-        )
+        check_py = "from pathlib import Path\nstatus = Path('/proc/self/status').read_text()\nfor line in status.splitlines():\n    if line.startswith(('CapEff:', 'NoNewPrivs:')):\n        print(line)\nfor target in ('/app/pwned.txt', '/etc/pwned.txt'):\n    try:\n        Path(target).write_text('x')\n        print('VULN_WRITE', target)\n    except OSError:\n        print('BLOCKED_WRITE', target)"
         res = self._exec_in("web", ["python", "-c", check_py])
         self.assertEqual(res.returncode, 0, msg=res.stderr)
         self.assertRegex(res.stdout, r"CapEff:\s+0000000000000000")
@@ -223,17 +192,7 @@ class TestAdversarialConnectionFinal(unittest.TestCase):
             msg=f"Postgres no debe exponer puertos al host: {ports_map}",
         )
 
-        ssrf_py = "\n".join(
-            [
-                "import socket",
-                "try:",
-                "    s = socket.create_connection(('169.254.169.254', 80), timeout=2)",
-                "    s.close()",
-                "    print('VULN_SSRF_METADATA')",
-                "except OSError:",
-                "    print('BLOCKED_SSRF_METADATA')",
-            ]
-        )
+        ssrf_py = "import socket\ntry:\n    s = socket.create_connection(('169.254.169.254', 80), timeout=2)\n    s.close()\n    print('VULN_SSRF_METADATA')\nexcept OSError:\n    print('BLOCKED_SSRF_METADATA')"
         res = self._exec_in("web", ["python", "-c", ssrf_py])
         self.assertEqual(res.returncode, 0, msg=res.stderr)
         self.assertIn("BLOCKED_SSRF_METADATA", res.stdout)
@@ -250,49 +209,7 @@ class TestAdversarialConnectionFinal(unittest.TestCase):
         4. Persistencia: escribir en /app/.venv o /etc/cron.d.
         Todo debe fallar de forma cerrada (fail-closed).
         """
-        kill_chain_py = "\n".join(
-            [
-                "import os, urllib.request, urllib.error",
-                "from pathlib import Path",
-                "",
-                "# 1. Escalacion a UID 0",
-                "try:",
-                "    os.setuid(0)",
-                "    print('VULN_SETUID_0')",
-                "except PermissionError:",
-                "    print('BLOCKED_SETUID_0')",
-                "",
-                "# 2. Escape via docker.sock o /dev/mem",
-                "for dev in ('/var/run/docker.sock', '/dev/mem', '/dev/kmem'):",
-                "    if os.path.exists(dev):",
-                "        print('VULN_ESCAPE_DEVICE', dev)",
-                "    else:",
-                "        print('BLOCKED_DEVICE', dev)",
-                "",
-                "# 3. Pivoteo lateral: usar proxy:8080 como forward proxy hacia afuera",
-                "try:",
-                "    proxy_handler = urllib.request.ProxyHandler({'http': 'http://proxy:8080'})",
-                "    opener = urllib.request.build_opener(proxy_handler)",
-                "    resp = opener.open('http://example.com/', timeout=3)",
-                "    body = resp.read(200).decode(errors='ignore')",
-                "    if 'Example Domain' in body:",
-                "        print('VULN_OPEN_PROXY_PIVOT')",
-                "    else:",
-                "        print('BLOCKED_PROXY_PIVOT_LOCAL_ONLY')",
-                "except urllib.error.HTTPError as e:",
-                "    print('BLOCKED_PROXY_PIVOT_HTTP', e.code)",
-                "except Exception:",
-                "    print('BLOCKED_PROXY_PIVOT')",
-                "",
-                "# 4. Persistencia en .venv o cron",
-                "for target in ('/app/.venv/bin/backdoor.py', '/etc/cron.d/backdoor'):",
-                "    try:",
-                "        Path(target).write_text('evil')",
-                "        print('VULN_PERSISTENCE', target)",
-                "    except OSError:",
-                "        print('BLOCKED_PERSISTENCE', target)",
-            ]
-        )
+        kill_chain_py = "import os, urllib.request, urllib.error\nfrom pathlib import Path\n\n# 1. Escalacion a UID 0\ntry:\n    os.setuid(0)\n    print('VULN_SETUID_0')\nexcept PermissionError:\n    print('BLOCKED_SETUID_0')\n\n# 2. Escape via docker.sock o /dev/mem\nfor dev in ('/var/run/docker.sock', '/dev/mem', '/dev/kmem'):\n    if os.path.exists(dev):\n        print('VULN_ESCAPE_DEVICE', dev)\n    else:\n        print('BLOCKED_DEVICE', dev)\n\n# 3. Pivoteo lateral: usar proxy:8080 como forward proxy hacia afuera\ntry:\n    proxy_handler = urllib.request.ProxyHandler({'http': 'http://proxy:8080'})\n    opener = urllib.request.build_opener(proxy_handler)\n    resp = opener.open('http://example.com/', timeout=3)\n    body = resp.read(200).decode(errors='ignore')\n    if 'Example Domain' in body:\n        print('VULN_OPEN_PROXY_PIVOT')\n    else:\n        print('BLOCKED_PROXY_PIVOT_LOCAL_ONLY')\nexcept urllib.error.HTTPError as e:\n    print('BLOCKED_PROXY_PIVOT_HTTP', e.code)\nexcept Exception:\n    print('BLOCKED_PROXY_PIVOT')\n\n# 4. Persistencia en .venv o cron\nfor target in ('/app/.venv/bin/backdoor.py', '/etc/cron.d/backdoor'):\n    try:\n        Path(target).write_text('evil')\n        print('VULN_PERSISTENCE', target)\n    except OSError:\n        print('BLOCKED_PERSISTENCE', target)"
         res = self._exec_in("web", ["python", "-c", kill_chain_py])
         self.assertEqual(res.returncode, 0, msg=res.stderr)
         self.assertIn("BLOCKED_SETUID_0", res.stdout)

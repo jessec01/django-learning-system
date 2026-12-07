@@ -8,10 +8,13 @@ SRC_DIR = str(Path(__file__).resolve().parents[2] / "src")
 if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
 
-from backend.application.person.dtos import DTOInputPerson, DTOOutputPerson
+from backend.application.person.dtos import (
+    DTOInputRegisterPerson,
+    DTOOutputRegisterPerson,
+)
 from backend.application.person.error import (
-    InterfaceHasheoError,
-    InterfaceValidateError,
+    InterfaceIHasherError,
+    InterfaceIValidateError,
 )
 from backend.application.person.use_cases.register_person import RegisterPersonUseCase
 from backend.domain.entities.person import Person
@@ -99,10 +102,10 @@ class TestAdversarialRegisterPoisson(unittest.TestCase):
         valid_counter = 0
         total_attempts = 0
         poison_templates = [
-            lambda i: DTOInputPerson(
+            lambda i: DTOInputRegisterPerson(
                 "", "Perozo", f"bad_{i}", f"b{i}@ex.com", "Secret123!", "+584241234567"
             ),
-            lambda i: DTOInputPerson(
+            lambda i: DTOInputRegisterPerson(
                 "   ",
                 "Perozo",
                 f"ws_{i}",
@@ -110,7 +113,7 @@ class TestAdversarialRegisterPoisson(unittest.TestCase):
                 "Secret123!",
                 "+584241234567",
             ),
-            lambda i: DTOInputPerson(
+            lambda i: DTOInputRegisterPerson(
                 "Jesse",
                 "Castillo",
                 f"short_{i}",
@@ -118,10 +121,10 @@ class TestAdversarialRegisterPoisson(unittest.TestCase):
                 "123",
                 "+584241234567",
             ),
-            lambda i: DTOInputPerson(
+            lambda i: DTOInputRegisterPerson(
                 "Jesse", "Castillo", f"badph_{i}", f"p{i}@ex.com", "Secret123!", "123"
             ),
-            lambda i: DTOInputPerson(
+            lambda i: DTOInputRegisterPerson(
                 "<script>alert(1)</script>",
                 "XSS",
                 f"xss_{i}",
@@ -129,7 +132,7 @@ class TestAdversarialRegisterPoisson(unittest.TestCase):
                 "Secret123!",
                 "+584241234567",
             ),
-            lambda i: DTOInputPerson(
+            lambda i: DTOInputRegisterPerson(
                 "SQLi",
                 "User",
                 "'; DROP TABLE users;--",
@@ -137,7 +140,7 @@ class TestAdversarialRegisterPoisson(unittest.TestCase):
                 "Secret123!",
                 "+584241234567",
             ),
-            lambda i: DTOInputPerson(
+            lambda i: DTOInputRegisterPerson(
                 None, "Type", f"type_{i}", f"t{i}@ex.com", "Secret123!", "+584241234567"
             ),  # type: ignore[arg-type]
         ]
@@ -152,7 +155,7 @@ class TestAdversarialRegisterPoisson(unittest.TestCase):
                 if roll < 0.45:
                     # Registro válido único
                     valid_counter += 1
-                    dto = DTOInputPerson(
+                    dto = DTOInputRegisterPerson(
                         first_name=f"User{valid_counter}",
                         last_name="Valid",
                         username=f"user_{valid_counter}",
@@ -161,7 +164,7 @@ class TestAdversarialRegisterPoisson(unittest.TestCase):
                         phone="+584241234567",
                     )
                     out = uc.execute(dto)
-                    self.assertIsInstance(out, DTOOutputPerson)
+                    self.assertIsInstance(out, DTOOutputRegisterPerson)
                     self.assertEqual(out.username, dto.username)
                     self.assertEqual(out.email, dto.email)
                     self.assertEqual(out.first_name, dto.first_name)
@@ -169,7 +172,7 @@ class TestAdversarialRegisterPoisson(unittest.TestCase):
                 elif roll < 0.65 and repo.records:
                     # Intento de duplicado contra un usuario ya registrado
                     victim = rng.choice(repo.records)
-                    dup_dto = DTOInputPerson(
+                    dup_dto = DTOInputRegisterPerson(
                         first_name="Clon",
                         last_name="Atacante",
                         username=victim.username,
@@ -178,14 +181,14 @@ class TestAdversarialRegisterPoisson(unittest.TestCase):
                         phone="+584241234567",
                     )
                     with self.assertRaises(
-                        (DomainError, InterfaceValidateError, InterfaceHasheoError)
+                        (DomainError, InterfaceIValidateError, InterfaceIHasherError)
                     ):
                         uc.execute(dup_dto)
                 else:
                     # Payload venenoso desde frontend/presentación
                     poison_dto = rng.choice(poison_templates)(f"{burst_idx}_{req_idx}")
                     with self.assertRaises(
-                        (DomainError, InterfaceValidateError, InterfaceHasheoError)
+                        (DomainError, InterfaceIValidateError, InterfaceIHasherError)
                     ):
                         uc.execute(poison_dto)
 
