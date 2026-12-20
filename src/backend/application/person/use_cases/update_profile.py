@@ -3,7 +3,7 @@ from backend.application.person.dtos.dtooutputupdateprofile import (
     DTOOutputUpdateProfile,
 )
 from backend.application.person.error import (
-    InterfaceIExtractorDataUpdateError,
+    InterfaceIExtractorDataError,
     InterfaceIValidateUpdatePersonError,
 )
 from backend.application.person.interfaces import IValidatorUpdatePerson
@@ -29,7 +29,7 @@ class UpdateProfileUseCase:
         # 2 validar que el correo exista
         data_db = self.extractor.extraction_data_update(actor.username)
         if data_db is None:
-            raise InterfaceIExtractorDataUpdateError("Persona no encontrada")
+            raise InterfaceIExtractorDataError("Persona no encontrada")
 
         # 3 actualizamos
         person = data_db

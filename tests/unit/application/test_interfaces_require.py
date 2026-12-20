@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from typing import Protocol
 
-SRC_DIR = str(Path(__file__).resolve().parents[2] / "src")
+SRC_DIR = str(Path(__file__).resolve().parents[3] / "src")
 if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
 

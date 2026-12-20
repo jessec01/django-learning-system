@@ -3,6 +3,7 @@ from .dtoinputregisterperson import DTOInputRegisterPerson
 from .dtoinputupdateprofile import DTOInputUpdateProfile
 from .dtooutputloginperson import DTOOutputLoginPerson
 from .dtooutputregisterperson import DTOOutputRegisterPerson
+from .dtooutputshowprofile import DtoOutputShowProfile
 from .dtooutputupdateprofile import DTOOutputUpdateProfile
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     "DTOOutputLoginPerson",
     "DTOOutputRegisterPerson",
     "DTOOutputUpdateProfile",
+    "DtoOutputShowProfile",
 ]

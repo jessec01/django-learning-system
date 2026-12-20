@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 class TestBlueTeamEmergency(unittest.TestCase):
-    ROOT_DIR = Path(__file__).resolve().parents[2]
+    ROOT_DIR = Path(__file__).resolve().parents[3]
     DOCKERFILE = ROOT_DIR / "Dockerfile"
     DOCKERIGNORE = ROOT_DIR / ".dockerignore"
     UV_LOCK = ROOT_DIR / "uv.lock"

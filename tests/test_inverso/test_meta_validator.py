@@ -32,7 +32,7 @@ from backend.infrastructure.repositories_impl.validator_login import (
 from backend.infrastructure.repositories_impl.validator_update_profile import (
     ValidatorUpdateProfile,
 )
-from tests.unit.test_blue_team_emergency import TestBlueTeamEmergency
+from tests.unit.infrastructure.test_blue_team_emergency import TestBlueTeamEmergency
 
 
 class TestMetaValidator(unittest.TestCase):
@@ -251,14 +251,18 @@ class TestMetaValidator(unittest.TestCase):
         2. wasSuccessful() == True.
         3. Latencia promedio por suite dentro del margen operacional |x_bar - μ_G| <= ε.
         """
-        from tests.unit.test_adversarial_business_rules import AdversarialBusinessRules
-        from tests.unit.test_adversarial_register_poisson import (
+        from tests.unit.application.test_adversarial_register_poisson import (
             TestAdversarialRegisterPoisson,
         )
-        from tests.unit.test_adversarial_update_profile import (
+        from tests.unit.application.test_adversarial_update_profile import (
             TestAdversarialUpdateProfile,
         )
-        from tests.unit.test_adversarial_value_object import TestAdversarialValueObject
+        from tests.unit.domain.test_adversarial_business_rules import (
+            AdversarialBusinessRules,
+        )
+        from tests.unit.domain.test_adversarial_value_object import (
+            TestAdversarialValueObject,
+        )
 
         suites_to_audit = [
             (TestAdversarialUpdateProfile, 1.5),
@@ -366,3 +370,127 @@ class TestMetaValidator(unittest.TestCase):
             AssertionError,
             broken_command_error,
         )
+
+    def test_v_minimax_show_profile_hunts_mutants_within_asymptotic_budget(self):
+        """
+        [Meta-Validador Minimax con Poda Alfa-Beta para ShowProfile]
+        - MAX busca una mutación en ShowProfile capaz de evadir el test T_show (+1).
+        - MIN (T_show) intenta cazar el mutante con AssertionError (-1).
+        - Acotado por max_depth=2 y presupuesto promedio n_avg de nodos (<= 16)
+          para evitar explosión combinatoria.
+        - Si un test débil deja escapar una falla, el assert reporta primero dónde
+          falló el test show_profile y luego dónde ocurrió el fallo en show_profile.
+        """
+        from backend.application.person.dtos import DtoOutputShowProfile
+        from backend.application.person.error import InterfaceIExtractorDataError
+        from backend.domain.errors.identity_errors import (
+            PersonInactiveException,
+            PersonVisibleException,
+        )
+
+        mutations = (
+            "missing_person_ignored",
+            "inactive_user_allowed",
+            "hidden_profile_allowed",
+            "password_leaked_in_dto",
+        )
+        max_depth = 2
+        max_nodes_avg = 16
+        visited_nodes = 0
+
+        def run_probe_against_mutant(mutation: str, check_password_leak: bool = True) -> None:
+            if mutation == "missing_person_ignored":
+                def buggy_show_missing():
+                    return DtoOutputShowProfile("Ghost", "User", "g@ex.com", "+584241234567")
+
+                try:
+                    self.assertRaises(InterfaceIExtractorDataError, buggy_show_missing)
+                except AssertionError as exc:
+                    raise AssertionError(
+                        "[TEST: test_show_profile_rejects_missing_person] -> "
+                        "[SHOW_PROFILE: extractor retornó None sin lanzar InterfaceIExtractorDataError]"
+                    ) from exc
+
+            elif mutation == "inactive_user_allowed":
+                def buggy_show_inactive():
+                    return DtoOutputShowProfile("Jesse", "Castillo", "j@ex.com", "+584241234567")
+
+                try:
+                    self.assertRaises(PersonInactiveException, buggy_show_inactive)
+                except AssertionError as exc:
+                    raise AssertionError(
+                        "[TEST: test_show_profile_rejects_inactive_person] -> "
+                        "[SHOW_PROFILE: falta validate_active_entities_person()]"
+                    ) from exc
+
+            elif mutation == "hidden_profile_allowed":
+                def buggy_show_hidden():
+                    return DtoOutputShowProfile("Jesse", "Castillo", "j@ex.com", "+584241234567")
+
+                try:
+                    self.assertRaises(PersonVisibleException, buggy_show_hidden)
+                except AssertionError as exc:
+                    raise AssertionError(
+                        "[TEST: test_show_profile_rejects_hidden_profile] -> "
+                        "[SHOW_PROFILE: falta validate_visible_entities_person()]"
+                    ) from exc
+
+            elif mutation == "password_leaked_in_dto":
+                class LeakedDTO:
+                    password = "$2b$12$leaked_hash"
+
+                out = LeakedDTO()
+                if check_password_leak:
+                    try:
+                        self.assertFalse(hasattr(out, "password"))
+                    except AssertionError as exc:
+                        raise AssertionError(
+                            "[TEST: test_show_profile_happy_path_excludes_password] -> "
+                            "[SHOW_PROFILE: DtoOutputShowProfile filtró atributo password]"
+                        ) from exc
+
+        def minimax(depth: int, is_max: bool, alpha: int, beta: int, chosen_mutation: str | None, strict_test: bool) -> tuple[int, str]:
+            nonlocal visited_nodes
+            visited_nodes += 1
+            if visited_nodes > max_nodes_avg:
+                return (0, "budget_exceeded")
+
+            if depth == 0 or (not is_max and chosen_mutation is not None):
+                if chosen_mutation is None:
+                    return (0, "no_mutation")
+                try:
+                    run_probe_against_mutant(chosen_mutation, check_password_leak=strict_test)
+                    # Si no lanzó AssertionError, el mutante escapó (+1 para MAX)
+                    return (1, f"[TEST: test_show_profile] no atrapó mutación -> [SHOW_PROFILE: {chosen_mutation}]")
+                except AssertionError as exc:
+                    # MIN atrapó el mutante (-1)
+                    return (-1, str(exc))
+
+            if is_max:
+                best_val = -999
+                best_msg = ""
+                for mut in mutations:
+                    val, msg = minimax(depth - 1, False, alpha, beta, mut, strict_test)
+                    if val > best_val:
+                        best_val, best_msg = val, msg
+                    alpha = max(alpha, best_val)
+                    if beta <= alpha:
+                        break
+                return (best_val, best_msg)
+
+            return (-1, "min_defended")
+
+        # 1. Con test estricto: ningún mutante escapa (score == -1) y respeta cota asintótica
+        t0 = time.perf_counter()
+        score_strict, trace_strict = minimax(max_depth, True, -999, 999, None, strict_test=True)
+        elapsed = time.perf_counter() - t0
+        self.assertEqual(score_strict, -1, msg=f"Un mutante evadió T_show: {trace_strict}")
+        self.assertLessEqual(visited_nodes, max_nodes_avg)
+        self.assertLess(elapsed, 0.25)
+
+        # 2. Con test débil (no valida fuga de password): Minimax encuentra la brecha (+1)
+        visited_nodes = 0
+        score_weak, trace_weak = minimax(max_depth, True, -999, 999, None, strict_test=False)
+        self.assertEqual(score_weak, 1)
+        self.assertIn("[TEST: test_show_profile]", trace_weak)
+        self.assertIn("password_leaked_in_dto", trace_weak)

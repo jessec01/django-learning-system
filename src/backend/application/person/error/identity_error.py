@@ -84,7 +84,7 @@ class InterfaceIValidateUpdatePersonError(InterfacesError):
         super().__init__(message)
 
 
-class InterfaceIExtractorDataUpdateError(InterfacesError):
+class InterfaceIExtractorDataError(InterfacesError):
     def __init__(self, message):
         super().__init__(message)
 
