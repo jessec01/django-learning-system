@@ -50,6 +50,27 @@ class PersonVisibleException(PersonException):
         super().__init__(self.message)
 
 
+class PersonUpdateProfileException(PersonException):
+    def __init__(self, message: str = "Error al actualizar el perfil"):
+        self.message = message
+        super().__init__(self.message)
+
+
+class PersonAtributeNoneException(PersonUpdateProfileException):
+    def __init__(self, message: str = "El atributo no puede ser null"):
+        self.message = message
+        super().__init__(self.message)
+
+
+class PersonEqualValueUpdateException(PersonUpdateProfileException):
+    def __init__(
+        self,
+        message: str = "Ningun atributo cambio, no se envio informacion para actualizar",
+    ):
+        self.message = message
+        super().__init__(self.message)
+
+
 class PersonInactiveException(PersonException):
     def __init__(self, message: str = "La entidad persona no esta activa"):
         self.message = message

@@ -192,14 +192,15 @@ class FictionPersonUseCases:
             phone=dto.phone,
             password=dto.password,
         )
-        # 2. Validar reglas de negocio de Person y aplicar cambio
+        # 2. Validar estado y reglas de negocio de Person desde el Use Case y aplicar cambio
+        target.validate_active_entities_person()
+        target.validate_visible_entities_person()
         target.validate_update_person(
             username=dto.username,
             first_name=vo.first_name,
             last_name=vo.last_name,
             email=vo.email,
             phone=vo.phone,
-            password=vo.password,
         )
         self.repo.save(target)
         return target

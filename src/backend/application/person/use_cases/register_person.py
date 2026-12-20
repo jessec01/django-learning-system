@@ -19,11 +19,13 @@ class RegisterPersonUseCase:
         self.validator_person = validator_person
 
     def execute(self, person: DTOInputRegisterPerson) -> None:
-        person_validator = self.validator_person.validate_value(person)
-        is_unique_username = self.validator_person.validate_unique_username(
+        person_validator: ValueObjectPerson = self.validator_person.validate_value(
+            person
+        )
+        is_unique_username: bool = self.validator_person.validate_unique_username(
             person_validator.username
         )
-        is_unique_email = self.validator_person.validate_unique_email(
+        is_unique_email: bool = self.validator_person.validate_unique_email(
             person_validator.email
         )
         if not is_unique_username:

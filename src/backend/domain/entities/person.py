@@ -3,6 +3,8 @@ from dataclasses import dataclass, field
 from ..errors.identity_errors import (
     EntityEmptyException,
     PersonActiveException,
+    PersonAtributeNoneException,
+    PersonEqualValueUpdateException,
     PersonHideException,
     PersonInactiveException,
     PersonVisibleException,
@@ -21,7 +23,7 @@ class Person:
     __is_visible: bool = field(default=True, init=False, repr=False)
 
     def __post_init__(self):
-        self.__empty_attibute(
+        self.__empty_attribute(
             {
                 "username": self.username,
                 "first_name": self.first_name,
@@ -53,31 +55,62 @@ class Person:
 
     def validate_update_person(
         self,
-        username: str,
-        first_name: str,
-        last_name: str,
-        email: str,
-        phone: str,
-        password: str,
+        username: str | None = None,
+        first_name: str | None = None,
+        last_name: str | None = None,
+        email: str | None = None,
+        phone: str | None = None,
+        password: str | None = None,
     ):
-        self.validate_active_entities_person()
-        self.validate_visible_entities_person()
-        self.__empty_attibute(
-            {
-                "username": username,
-                "first_name": first_name,
-                "last_name": last_name,
-                "email": email,
-                "phone": phone,
-                "password": password,
-            }
-        )
-        self.username = username
-        self.first_name = first_name
-        self.last_name = last_name
-        self.email = email
-        self.phone = phone
-        self.password: str = password
+
+        # primer caso todos los atributos son none
+        if (
+            username is None
+            and first_name is None
+            and last_name is None
+            and email is None
+            and phone is None
+            and password is None
+        ):
+            raise PersonAtributeNoneException()
+
+        change = False
+        if username is not None and username != self.username:
+            change = True
+        if first_name is not None and first_name != self.first_name:
+            change = True
+        if last_name is not None and last_name != self.last_name:
+            change = True
+        if email is not None and email != self.email:
+            change = True
+        if phone is not None and phone != self.phone:
+            change = True
+
+        if not change:
+            raise PersonEqualValueUpdateException()
+        if username is not None:
+            self.__empty_attribute({"username": username})
+        if first_name is not None:
+            self.__empty_attribute({"first_name": first_name})
+        if last_name is not None:
+            self.__empty_attribute({"last_name": last_name})
+        if email is not None:
+            self.__empty_attribute({"email": email})
+        if phone is not None:
+            self.__empty_attribute({"phone": phone})
+        if password is not None:
+            self.__empty_attribute({"password": password})
+        # actualizacion de los datos
+        if username is not None:
+            self.username = username
+        if first_name is not None:
+            self.first_name = first_name
+        if last_name is not None:
+            self.last_name = last_name
+        if email is not None:
+            self.email = email
+        if phone is not None:
+            self.phone = phone
 
     def desactive_person(self):
         if not self.__is_active:
@@ -102,7 +135,7 @@ class Person:
             raise PersonVisibleException()
         self.__is_visible = True
 
-    def __empty_attibute(self, data: dict[str, str]) -> None:
+    def __empty_attribute(self, data: dict[str, str]) -> None:
         for atribute in data.values():
             if atribute is None or not str(atribute).strip():
                 raise EntityEmptyException()

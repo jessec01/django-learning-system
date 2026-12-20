@@ -6,6 +6,7 @@ __all__ = [
     "test_adversarial_person_elo",
     "test_adversarial_register_poisson",
     "test_adversarial_run_contenerization",
+    "test_adversarial_update_profile",
     "test_adversarial_value_object",
     "test_blue_team_emergency",
     "test_build_contenerization",

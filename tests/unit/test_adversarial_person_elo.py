@@ -112,15 +112,13 @@ class TestAdversarialPersonElo(unittest.TestCase):
         with self.assertRaises(PersonHideException):
             person.hide_profile()
         with self.assertRaises(PersonVisibleException):
-            person.validate_update_person(
-                "gperozo", "Gregory", "Perozo", "gregory@example.com", "04120000000", "SuperSecretPassword123!"
-            )
+            person.validate_visible_entities_person()
 
         # Restaurar visibilidad y actualizar
         person.visible_profile()
         self.assertTrue(person.is_visible)
         person.validate_update_person(
-            "gperozo2", "Gregory", "Perozo", "new@example.com", "04120000000", "NewPass123!"
+            "gperozo2", "Gregory", "Perozo", "new@example.com", "04120000000"
         )
         self.assertEqual(person.username, "gperozo2")
         self.assertEqual(person.phone, "04120000000")

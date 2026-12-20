@@ -126,11 +126,9 @@ class AdversarialBusinessRules(unittest.TestCase):
             person.hide_profile()
         with self.assertRaises(
             DomainError,
-            msg="No debe permitir validate_update_person() si la sesión está inactiva.",
+            msg="No debe permitir validate_active_entities_person() si la sesión está inactiva.",
         ):
-            person.validate_update_person(
-                "gperozo", "Gregory", "Perozo", "gregory@example.com", "04120000000", "hashed_secret_value"
-            )
+            person.validate_active_entities_person()
 
         self._assert_invariants(person)
 
@@ -159,11 +157,9 @@ class AdversarialBusinessRules(unittest.TestCase):
             person.hide_profile()
         with self.assertRaises(
             DomainError,
-            msg="Estando oculto (is_visible=False), validate_update_person() debe lanzar DomainError.",
+            msg="Estando oculto (is_visible=False), validate_visible_entities_person() debe lanzar DomainError.",
         ):
-            person.validate_update_person(
-                "gperozo", "Gregory", "Perozo", "gregory@example.com", "04120000000", "hashed_secret_value"
-            )
+            person.validate_visible_entities_person()
 
         try:
             person.visible_profile()

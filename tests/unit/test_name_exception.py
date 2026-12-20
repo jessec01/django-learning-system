@@ -142,18 +142,6 @@ class TestDomainExceptionContract(unittest.TestCase):
                     PersonInactiveException, PersonException, action
                 )
 
-        self._assert_domain_exception(
-            PersonInactiveException,
-            PersonException,
-            person.validate_update_person,
-            "gperozo",
-            "Gregory",
-            "Perozo",
-            "gregory@example.com",
-            "04246466445",
-            "hashed_secret_value",
-        )
-
     def test_person_visibility_lifecycle_raises_specific_person_exceptions(self):
         """
         Reglas de visibilidad sobre la entidad real Person:
@@ -175,17 +163,6 @@ class TestDomainExceptionContract(unittest.TestCase):
             PersonVisibleException,
             PersonException,
             person.validate_visible_entities_person,
-        )
-        self._assert_domain_exception(
-            PersonVisibleException,
-            PersonException,
-            person.validate_update_person,
-            "gperozo",
-            "Gregory",
-            "Perozo",
-            "gregory@example.com",
-            "04246466445",
-            "hashed_secret_value",
         )
 
     def test_value_object_raises_value_object_exception_not_value_error(self):
