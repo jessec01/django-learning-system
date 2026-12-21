@@ -14,3 +14,4 @@ reflexion_adversarial_register_poisson.md
 reflexion_login_adversarial.md
 reporte_tests_run.md
 .venv
+src/frontend/build/.cache/
