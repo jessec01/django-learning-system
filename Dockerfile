@@ -13,6 +13,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_NO_CACHE=1
 RUN uv sync --frozen --no-dev --no-install-project
 COPY src/ /app/src/
+COPY --chmod=755 entrypoint.sh /app/entrypoint.sh
 ENV PATH="/app/.venv/bin:$PATH"
 WORKDIR /app/src
 RUN groupadd --system --gid 10001 appuser && \
@@ -20,4 +21,5 @@ RUN groupadd --system --gid 10001 appuser && \
 
 USER 10001
 
+ENTRYPOINT ["/app/entrypoint.sh"]
 CMD ["granian", "--interface", "wsgi", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "backend.infrastructure.config.wsgi:application"]
