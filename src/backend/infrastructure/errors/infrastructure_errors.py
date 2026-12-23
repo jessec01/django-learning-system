@@ -14,6 +14,10 @@ class MapperError(InfrastructureError):
     """Errores al mapear entre entidades de dominio y modelos de base de datos."""
 
 
+class PersonMapperError(MapperError):
+    """Errores específicos al mapear la entidad Person y PersonModel."""
+
+
 class RepositoryImplError(InfrastructureError):
     """Errores en implementaciones concretas de repositorios y adaptadores."""
 

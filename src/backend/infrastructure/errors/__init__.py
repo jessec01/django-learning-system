@@ -3,6 +3,7 @@ from .infrastructure_errors import (
     ExternalServiceError,
     InfrastructureError,
     MapperError,
+    PersonMapperError,
     RepositoryImplError,
     ServerConfigError,
 )
@@ -12,6 +13,7 @@ __all__ = [
     "ExternalServiceError",
     "InfrastructureError",
     "MapperError",
+    "PersonMapperError",
     "RepositoryImplError",
     "ServerConfigError",
 ]
