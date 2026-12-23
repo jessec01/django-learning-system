@@ -137,5 +137,5 @@ class Person:
 
     def __empty_attribute(self, data: dict[str, str]) -> None:
         for atribute in data.values():
-            if atribute is None or not str(atribute).strip():
+            if atribute is None or not atribute.strip():
                 raise EntityEmptyException()

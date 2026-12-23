@@ -98,8 +98,17 @@ class JWTService:
         if role is not None:
             payload["role"] = role
         if extra_claims:
+            reserved_claims = {
+                "token_type",
+                "exp",
+                "iat",
+                "jti",
+                "sub",
+                "role",
+                self.config.user_id_claim,
+            }
             for key, value in extra_claims.items():
-                if key in {"token_type", "exp", "iat", "jti", "sub"}:
+                if key in reserved_claims:
                     raise JWTGenerationError(
                         f"Claim reservado no sobrescribible en JWT: {key}"
                     )

@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from src.backend.domain.entities.person import Person
+from backend.domain.entities.person import Person
 
 
 class IExtraerDataLogin(Protocol):

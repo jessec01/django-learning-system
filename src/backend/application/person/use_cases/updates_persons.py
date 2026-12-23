@@ -68,5 +68,4 @@ class UseCaseUpdatePersons:
             target_person.last_name,
             target_person.email,
             target_person.phone,
-            "",
         )

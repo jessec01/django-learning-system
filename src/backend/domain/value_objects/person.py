@@ -12,20 +12,20 @@ from backend.domain.errors.identity_errors import (
 
 @dataclass(frozen=True, slots=True)
 class ValueObjectPerson:
-    username: str
-    first_name: str
-    last_name: str
-    email: str
-    phone: str
-    password: str = field(repr=False)
+    username: str | None = None
+    first_name: str | None = None
+    last_name: str | None = None
+    email: str | None = None
+    phone: str | None = None
+    password: str | None = field(default="", repr=False)
 
     def __post_init__(self):
-        _validate_username(self.username)
-        _validate_first_name(self.first_name)
-        _validate_last_name(self.last_name)
-        _validate_email(self.email)
-        _validate_phone(self.phone)
-        _validate_password(self.password)
+        _validate_username(self.username or "")
+        _validate_first_name(self.first_name or "")
+        _validate_last_name(self.last_name or "")
+        _validate_email(self.email or "")
+        _validate_phone(self.phone or "")
+        _validate_password(self.password or "")
 
 
 def _validate_username(username: str):
@@ -105,5 +105,5 @@ def _validate_password(password: str):
 
     if len(password) < 6:
         raise PasswordException("Password must be at least 6 characters long")
-    if len(password) > 25:
-        raise PasswordException("Password must be at most 50 characters long")
+    if len(password) > 72:
+        raise PasswordException("Password must be at most 72 characters long")

@@ -15,3 +15,5 @@ reflexion_login_adversarial.md
 reporte_tests_run.md
 .venv
 src/frontend/build/.cache/
+reporte_test_adversarial_silent_failures.md
+requeriments_list_infrastructure.md

@@ -24,6 +24,7 @@ dependencies = [
     "python-dotenv>=1.0.1",
     
 ]
-
+[tool.pyrefly]
+python-interpreter-path = "./.venv/bin/python"
 [project.urls]
 Homepage = "https://github.com"

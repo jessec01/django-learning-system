@@ -1,5 +1,7 @@
 from typing import Protocol
 
+from backend.domain.value_objects.person import ValueObjectPerson
+
 
 class IValidatorUpdatePerson(Protocol):
     def validate_update_person(
@@ -9,7 +11,7 @@ class IValidatorUpdatePerson(Protocol):
         last_name: str | None,
         email: str | None,
         phone: str | None,
-    ) -> None:
+    ) -> ValueObjectPerson:
         pass
 
     def __validate_first_name(self, first_name: str | None) -> None:

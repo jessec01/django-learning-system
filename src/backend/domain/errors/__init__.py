@@ -13,6 +13,7 @@ from .identity_errors import (
     PersonEqualValueUpdateException,
     PersonHideException,
     PersonInactiveException,
+    PersonUpdateProfileException,
     PersonVisibleException,
     PhoneException,
     PrivilegeAuthDomainServiceException,

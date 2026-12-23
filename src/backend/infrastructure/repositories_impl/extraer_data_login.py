@@ -28,6 +28,11 @@ class ExtraerDataLoginAdapter:
             return self._person_finder(email)
 
         for record in self._records:
-            if getattr(record, "email", "").strip().lower() == email:
+            raw_email = getattr(record, "email", None)
+            if not isinstance(raw_email, str) or not raw_email.strip():
+                raise InterfaceIExtraerDataLoginError(
+                    "Registro corrupto: email nulo o inválido"
+                )
+            if raw_email.strip().lower() == email:
                 return record
         return None
