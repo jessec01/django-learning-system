@@ -48,3 +48,7 @@ class JWTExpiredError(JWTValidationError):
 
 class ServerConfigError(InfrastructureError):
     """Errores de configuración del servidor o arranque."""
+
+
+class ServerStartupError(ServerConfigError):
+    """Errores al cargar el aplicativo WSGI/ASGI o verificar el arranque del servidor."""

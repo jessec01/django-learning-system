@@ -11,6 +11,7 @@ from .infrastructure_errors import (
     PersonMapperError,
     RepositoryImplError,
     ServerConfigError,
+    ServerStartupError,
 )
 
 __all__ = [
@@ -26,4 +27,5 @@ __all__ = [
     "PersonMapperError",
     "RepositoryImplError",
     "ServerConfigError",
+    "ServerStartupError",
 ]
