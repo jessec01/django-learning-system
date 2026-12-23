@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from backend.application.person.dtos import DTOInputRegisterPerson
 from backend.application.person.error import InterfaceIValidateError
+from backend.domain.value_objects.person import ValueObjectPerson
 
 _USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{2,50}$")
 _NAME_RE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ0-9 ]{2,50}$")
@@ -29,7 +30,7 @@ class PersonRegisterValidator:
 
     def validate_value(
         self, value: DTOInputRegisterPerson
-    ) -> DTOInputRegisterPerson:
+    ) -> ValueObjectPerson:
         if not isinstance(value, DTOInputRegisterPerson):
             raise InterfaceIValidateError("Se esperaba un DTOInputRegisterPerson")
 
@@ -61,13 +62,13 @@ class PersonRegisterValidator:
                 f"Error de validación Pydantic: {exc}"
             ) from exc
 
-        return DTOInputRegisterPerson(
+        return ValueObjectPerson(
+            username=validated.username,
             first_name=validated.first_name,
             last_name=validated.last_name,
-            username=validated.username,
             email=validated.email,
-            password=validated.password,
             phone=validated.phone,
+            password=validated.password,
         )
 
     def validate_unique_username(self, username: str) -> bool:

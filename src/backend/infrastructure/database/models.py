@@ -34,6 +34,8 @@ class PersonModel(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    objects = models.Manager()
+
     class Meta:
         db_table = "persons"
         ordering = ["id"]
@@ -52,6 +54,8 @@ class RoleModel(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    objects = models.Manager()
+
     class Meta:
         db_table = "roles"
         ordering = ["level", "id"]
@@ -67,6 +71,8 @@ class PermissionModel(models.Model):
     resource = models.CharField(max_length=50, choices=_resource_choices)
     action = models.CharField(max_length=50, choices=_action_choices)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = models.Manager()
 
     class Meta:
         db_table = "permissions"
@@ -98,6 +104,8 @@ class RolePermissionModel(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
+    objects = models.Manager()
+
     class Meta:
         db_table = "role_permissions"
         constraints = [
@@ -126,6 +134,8 @@ class PersonRoleModel(models.Model):
         related_name="role_persons",
     )
     assigned_at = models.DateTimeField(auto_now_add=True)
+
+    objects = models.Manager()
 
     class Meta:
         db_table = "person_roles"

@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 
 import django
 from django.core.management import call_command
@@ -35,9 +36,10 @@ class TestPostgresPersonRepository(unittest.TestCase):
         super().setUpClass()
         cls._tmp_dir = tempfile.TemporaryDirectory()
         cls._sqlite_path = str(Path(cls._tmp_dir.name) / "repo_test.sqlite3")
-        cls._orig_db_config = connections.databases["default"].copy()
+        db_map: Any = connections.databases
+        cls._orig_db_config = db_map["default"].copy()
         connections.close_all()
-        connections.databases["default"] = {
+        db_map["default"] = {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": cls._sqlite_path,
             "ATOMIC_REQUESTS": False,
@@ -58,7 +60,8 @@ class TestPostgresPersonRepository(unittest.TestCase):
     @classmethod
     def tearDownClass(cls) -> None:
         connections.close_all()
-        connections.databases["default"] = cls._orig_db_config
+        db_map: Any = connections.databases
+        db_map["default"] = cls._orig_db_config
         if "default" in connections.__dict__:
             del connections.__dict__["default"]
         cls._tmp_dir.cleanup()

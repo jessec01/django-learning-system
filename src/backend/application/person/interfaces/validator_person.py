@@ -1,10 +1,12 @@
 from typing import Protocol
 
+from backend.domain.value_objects.person import ValueObjectPerson
+
 from ..dtos import DTOInputRegisterPerson
 
 
 class IValidatePersonRegister(Protocol):
-    def validate_value(self, value: DTOInputRegisterPerson) -> bool:
+    def validate_value(self, value: DTOInputRegisterPerson) -> ValueObjectPerson:
         pass
 
     def validate_unique_username(self, username: str) -> bool:

@@ -38,6 +38,11 @@ class ExtractorDataUpdateImpl(IExtractorDataUpdate):
             row = self._model.objects.filter(username=username).first()
             if row is None:
                 return None
+            from backend.infrastructure.database.models import PersonModel
+            from backend.infrastructure.mapper import PersonMapper
+
+            if isinstance(row, PersonModel):
+                return PersonMapper.to_domain(row)
             return Person(
                 username=row.username,
                 first_name=row.first_name,
