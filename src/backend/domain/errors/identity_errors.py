@@ -87,3 +87,37 @@ class PersonHideException(PersonException):
     def __init__(self, message: str = "La entidad persona no esta oculta"):
         self.message = message
         super().__init__(self.message)
+
+
+class DomainServiceException(DomainError):
+    pass
+
+
+class AuthorizeDomainServiceException(DomainServiceException):
+    def __init__(self, message: str = ""):
+        self.message = message
+        super().__init__(self.message)
+
+
+class PrivilegeAuthDomainServiceException(AuthorizeDomainServiceException):
+    def __init__(self, message: str = ""):
+        self.message = message
+        super().__init__(self.message)
+
+
+class PermissionAuthDomainServiceException(AuthorizeDomainServiceException):
+    def __init__(self, message: str = ""):
+        self.message = message
+        super().__init__(self.message)
+
+
+class AuthorizeDomainServiceException(DomainError):
+    def __init__(self, message: str = ""):
+        self.message = message
+        super().__init__(self.message)
+
+
+class NotFoundRolDomainServiceException(AuthorizeDomainServiceException):
+    def __init__(self, message: str = ""):
+        self.message = message
+        super().__init__(self.message)

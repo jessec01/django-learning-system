@@ -1,9 +1,13 @@
 from .identity_errors import (
+    AuthorizeDomainServiceException,
+    DomainServiceException,
     EmailException,
     EntityEmptyException,
     FirstNameException,
     LastNameException,
+    NotFoundRolDomainServiceException,
     PasswordException,
+    PermissionAuthDomainServiceException,
     PersonActiveException,
     PersonAtributeNoneException,
     PersonEqualValueUpdateException,
@@ -11,16 +15,21 @@ from .identity_errors import (
     PersonInactiveException,
     PersonVisibleException,
     PhoneException,
+    PrivilegeAuthDomainServiceException,
     UsernameException,
     ValueObjectException,
 )
 
 __all__ = [
+    "AuthorizeDomainServiceException",
+    "DomainServiceException",
     "EmailException",
     "EntityEmptyException",
     "FirstNameException",
     "LastNameException",
+    "NotFoundRolDomainServiceException",
     "PasswordException",
+    "PermissionAuthDomainServiceException",
     "PersonActiveException",
     "PersonAtributeNoneException",
     "PersonEqualValueUpdateException",
@@ -29,6 +38,7 @@ __all__ = [
     "PersonUpdateProfileException",
     "PersonVisibleException",
     "PhoneException",
+    "PrivilegeAuthDomainServiceException",
     "UsernameException",
     "ValueObjectException",
 ]
