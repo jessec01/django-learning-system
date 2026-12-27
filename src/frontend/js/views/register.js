@@ -216,9 +216,12 @@
       await Api.register(payload);
       AppBus.emit(Events.NOTIFY, {
         type: 'success',
-        message: 'Cuenta creada correctamente. ¡Bienvenido!',
+        message: 'Cuenta creada correctamente. Redirigiendo…',
       });
       form.reset();
+      window.setTimeout(function () {
+        window.location.replace('login.html');
+      }, 1200);
     } catch (error) {
       handleApiError(error);
     } finally {

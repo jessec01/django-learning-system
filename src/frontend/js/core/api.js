@@ -7,9 +7,9 @@
  * fetch() transport; a demo adapter can replace it by assigning
  * `window.ApiAdapter` before the first request (see demo/api.mock.js).
  *
- * The base URL is configurable via `window.API_BASE_URL` (default "/api/v1").
- * Add authentication / CSRF headers later by extending the adapter below —
- * no other module should talk to the network directly.
+ * - Base URL: `window.API_BASE_URL` (default "/api/v1").
+ * - Auth: attaches `Authorization: Bearer <token>` from `window.Session`.
+ * - On HTTP 401 it emits `Events.AUTH_EXPIRED` so app.js can redirect to login.
  */
 
 const DEFAULT_BASE_URL = '/api/v1';
@@ -24,6 +24,16 @@ class ApiError extends Error {
     this.name = 'ApiError';
     this.status = status;
     this.code = code || null;
+  }
+}
+
+function authToken() {
+  return window.Session ? window.Session.getToken() : null;
+}
+
+function notifyAuthExpired() {
+  if (window.AppBus && window.Events) {
+    window.AppBus.emit(window.Events.AUTH_EXPIRED);
   }
 }
 
@@ -44,6 +54,11 @@ const fetchAdapter = {
       },
     };
 
+    const token = authToken();
+    if (token) {
+      options.headers.Authorization = 'Bearer ' + token;
+    }
+
     if (body !== undefined) {
       options.headers['Content-Type'] = 'application/json';
       options.body = JSON.stringify(body);
@@ -54,6 +69,10 @@ const fetchAdapter = {
       response = await fetch(url, options);
     } catch (err) {
       throw new ApiError(0, 'NETWORK', 'Network error');
+    }
+
+    if (response.status === 401) {
+      notifyAuthExpired();
     }
 
     let data = null;
@@ -93,7 +112,7 @@ const Api = {
     return currentAdapter().request('POST', '/auth/register', person);
   },
 
-  /** Log in. Returns { email, username }. */
+  /** Log in. Returns { email, username, access, refresh, token_type }. */
   login(credentials) {
     return currentAdapter().request('POST', '/auth/login', credentials);
   },

@@ -42,6 +42,8 @@ const Events = {
   APP_READY: 'app:ready',
   /** Ask the global UI to show a toast/alert. detail: { type, message, duration }. */
   NOTIFY: 'app:notify',
+  /** Fired by api.js when the server responds 401 (session expired). */
+  AUTH_EXPIRED: 'auth:expired',
 };
 
 window.AppBus = AppBus;

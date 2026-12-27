@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel · Plataforma de Ciberseguridad Defensiva</title>
+  <meta name="description" content="Panel principal de la plataforma de ciberseguridad defensiva." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="font-sans antialiased min-h-screen" data-auth="required">
+
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <a class="navbar-brand" href="index.html">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border bg-elevated">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-4 h-4 text-accent" aria-hidden="true">
+          <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke-linejoin="round" />
+          <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+      <span>CiberDefensa</span>
+    </a>
+    <div class="navbar-links">
+      <a href="index.html" class="is-active">Inicio</a>
+      <a href="profile.html">Perfil</a>
+    </div>
+    <div class="navbar-user">
+      <span class="avatar" data-avatar>?</span>
+      <span class="text-sm font-medium hidden sm:inline" data-username>—</span>
+      <button id="logout-btn" class="btn btn-ghost">Salir</button>
+    </div>
+  </nav>
+
+  <main class="relative z-10 max-w-5xl mx-auto px-4 py-10">
+    <header class="mb-8">
+      <h1 class="text-2xl font-semibold tracking-tight" data-greeting>Bienvenido</h1>
+      <p class="text-muted text-sm mt-1">Plataforma de Ciberseguridad Defensiva</p>
+    </header>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card">
+        <div class="stat">
+          <span class="stat-value text-accent">0</span>
+          <span class="stat-label">Cursos</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat">
+          <span class="stat-value text-success">0%</span>
+          <span class="stat-label">Progreso</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat">
+          <span class="stat-value">—</span>
+          <span class="stat-label">Nivel</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stat">
+          <span class="stat-value">0</span>
+          <span class="stat-label">Lecciones</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
+      <div class="card lg:col-span-2">
+        <h2 class="font-semibold mb-2">Tu panel</h2>
+        <p class="text-muted text-sm">
+          Aquí verás tus cursos en curso y tu progreso. Esta sección se conectará
+          al backend de cursos cuando esté disponible.
+        </p>
+        <div class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-8 h-8 text-muted" aria-hidden="true">
+            <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke-linejoin="round" />
+          </svg>
+          <p>Aún no hay cursos disponibles.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="font-semibold mb-3">Consejos de seguridad</h2>
+        <ul class="text-sm text-muted space-y-2">
+          <li>· Usa contraseñas únicas y largas.</li>
+          <li>· Habilita el segundo factor cuando esté disponible.</li>
+          <li>· No compartas tus credenciales.</li>
+          <li>· Cierra sesión en equipos compartidos.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/core/events.js"></script>
+  <script src="js/core/session.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/core/app.js"></script>
+  <script src="js/views/dashboard.js"></script>
+</body>
+</html>
