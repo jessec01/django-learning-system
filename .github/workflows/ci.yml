@@ -28,19 +28,27 @@ jobs:
           enable-cache: true
       - name: Install dependencies
         run: uv sync --frozen
-      - name: Prepare CI .env and build test image
+      - name: Prepare ephemeral CI .env and build test image
         run: |
-          cat <<'EOF' > .env
-          POSTGRES_DB=learning_system_db
-          POSTGRES_USER=learning_user
-          POSTGRES_PASSWORD=learning_pass_ci
-          SECRET_KEY=ci-test-secret-key-do-not-use-in-prod
-          DEBUG=True
-          ALLOWED_HOSTS=localhost,127.0.0.1,testserver
-          EOF
+          {
+            echo "POSTGRES_DB=${{ vars.POSTGRES_DB || 'learning_system_db' }}"
+            echo "POSTGRES_USER=${{ vars.POSTGRES_USER || 'learning_user' }}"
+            echo "POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD || '' }}"
+            echo "SECRET_KEY=${{ secrets.SECRET_KEY || '' }}"
+            echo "DEBUG=True"
+            echo "ALLOWED_HOSTS=localhost,127.0.0.1,testserver"
+          } > .env
+          if [ -z "${{ secrets.POSTGRES_PASSWORD }}" ]; then
+            sed -i "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+          fi
+          if [ -z "${{ secrets.SECRET_KEY }}" ]; then
+            sed -i "s/^SECRET_KEY=$/SECRET_KEY=$(openssl rand -hex 32)/" .env
+          fi
           docker build -t django-learning-system:test .
-      - name: Run unit tests
-        run: .venv/bin/python -m unittest discover -s tests/unit -t . -p "test_*.py" -v
+      - name: Run unit and meta-validator tests
+        run: |
+          .venv/bin/python -m unittest discover -s tests/unit -t . -p "test_*.py" -v
+          .venv/bin/python -m unittest discover -s tests/test_inverso -t . -p "test_*.py" -v
 
   integration_e2e:
     name: "Integration and E2E Tests"
@@ -57,16 +65,22 @@ jobs:
           enable-cache: true
       - name: Install dependencies
         run: uv sync --frozen
-      - name: Prepare CI .env and run integration tests
+      - name: Prepare ephemeral CI .env and run integration tests
         run: |
-          cat <<'EOF' > .env
-          POSTGRES_DB=learning_system_db
-          POSTGRES_USER=learning_user
-          POSTGRES_PASSWORD=learning_pass_ci
-          SECRET_KEY=ci-test-secret-key-do-not-use-in-prod
-          DEBUG=True
-          ALLOWED_HOSTS=localhost,127.0.0.1,testserver
-          EOF
+          {
+            echo "POSTGRES_DB=${{ vars.POSTGRES_DB || 'learning_system_db' }}"
+            echo "POSTGRES_USER=${{ vars.POSTGRES_USER || 'learning_user' }}"
+            echo "POSTGRES_PASSWORD=${{ secrets.POSTGRES_PASSWORD || '' }}"
+            echo "SECRET_KEY=${{ secrets.SECRET_KEY || '' }}"
+            echo "DEBUG=True"
+            echo "ALLOWED_HOSTS=localhost,127.0.0.1,testserver"
+          } > .env
+          if [ -z "${{ secrets.POSTGRES_PASSWORD }}" ]; then
+            sed -i "s/^POSTGRES_PASSWORD=$/POSTGRES_PASSWORD=$(openssl rand -hex 16)/" .env
+          fi
+          if [ -z "${{ secrets.SECRET_KEY }}" ]; then
+            sed -i "s/^SECRET_KEY=$/SECRET_KEY=$(openssl rand -hex 32)/" .env
+          fi
           .venv/bin/python -m unittest discover -s tests/integration -t . -p "test_*.py" -v
 
   publish_image:
