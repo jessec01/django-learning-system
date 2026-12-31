@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Perfil · Plataforma de Ciberseguridad Defensiva</title>
+  <meta name="description" content="Tu perfil en la plataforma de ciberseguridad defensiva." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="font-sans antialiased min-h-screen" data-auth="required">
+
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <nav class="navbar">
+    <a class="navbar-brand" href="index.html">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-border bg-elevated">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-4 h-4 text-accent" aria-hidden="true">
+          <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke-linejoin="round" />
+          <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </span>
+      <span>CiberDefensa</span>
+    </a>
+    <div class="navbar-links">
+      <a href="index.html">Inicio</a>
+      <a href="profile.html" class="is-active">Perfil</a>
+    </div>
+    <div class="navbar-user">
+      <span class="avatar" data-avatar>?</span>
+      <span class="text-sm font-medium hidden sm:inline" data-username>—</span>
+      <button id="logout-btn" class="btn btn-ghost">Salir</button>
+    </div>
+  </nav>
+
+  <main class="relative z-10 max-w-3xl mx-auto px-4 py-10">
+    <header class="mb-8">
+      <h1 class="text-2xl font-semibold tracking-tight">Tu perfil</h1>
+      <p class="text-muted text-sm mt-1">Gestiona tu información personal.</p>
+    </header>
+
+    <!-- View mode -->
+    <section class="card" id="profile-view">
+      <div class="flex items-center gap-4">
+        <span class="avatar avatar--lg" data-avatar-big>?</span>
+        <div>
+          <div class="font-semibold text-lg" data-fullname>—</div>
+          <div class="text-muted text-sm">@<span data-field="username">—</span></div>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
+        <div>
+          <dt class="text-muted text-xs uppercase tracking-wide">Nombre</dt>
+          <dd class="mt-1" data-field="first_name">—</dd>
+        </div>
+        <div>
+          <dt class="text-muted text-xs uppercase tracking-wide">Apellido</dt>
+          <dd class="mt-1" data-field="last_name">—</dd>
+        </div>
+        <div>
+          <dt class="text-muted text-xs uppercase tracking-wide">Correo</dt>
+          <dd class="mt-1" data-field="email">—</dd>
+        </div>
+        <div>
+          <dt class="text-muted text-xs uppercase tracking-wide">Teléfono</dt>
+          <dd class="mt-1" data-field="phone">—</dd>
+        </div>
+      </dl>
+
+      <div class="mt-6">
+        <button id="edit-btn" class="btn btn-secondary">Editar perfil</button>
+      </div>
+    </section>
+
+    <!-- Edit mode -->
+    <section class="card" id="profile-edit" hidden>
+      <h2 class="font-semibold mb-4">Editar perfil</h2>
+      <form id="profile-form" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="label" for="first_name">Nombre</label>
+            <input class="input" type="text" id="first_name" name="first_name" autocomplete="given-name" />
+            <p class="field-error" data-error-for="first_name" hidden></p>
+          </div>
+          <div>
+            <label class="label" for="last_name">Apellido</label>
+            <input class="input" type="text" id="last_name" name="last_name" autocomplete="family-name" />
+            <p class="field-error" data-error-for="last_name" hidden></p>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <label class="label" for="username">Nombre de usuario</label>
+          <input class="input font-mono" type="text" id="username" name="username" autocomplete="username" />
+          <p class="field-error" data-error-for="username" hidden></p>
+        </div>
+
+        <div class="mt-4">
+          <label class="label" for="email">Correo electrónico</label>
+          <input class="input" type="email" id="email" name="email" autocomplete="email" />
+          <p class="field-error" data-error-for="email" hidden></p>
+        </div>
+
+        <div class="mt-4">
+          <label class="label" for="phone">Teléfono</label>
+          <input class="input font-mono" type="tel" id="phone" name="phone" autocomplete="tel" />
+          <p class="field-error" data-error-for="phone" hidden></p>
+          <p class="field-hint">13 caracteres con código de país, sin espacios.</p>
+        </div>
+
+        <div class="flex items-center gap-3 mt-6">
+          <button type="submit" id="save-btn" class="btn btn-primary">Guardar cambios</button>
+          <button type="button" id="cancel-btn" class="btn btn-ghost">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/core/events.js"></script>
+  <script src="js/core/session.js"></script>
+  <script src="js/core/api.js"></script>
+  <script src="js/core/app.js"></script>
+  <script src="js/views/profile.js"></script>
+</body>
+</html>
