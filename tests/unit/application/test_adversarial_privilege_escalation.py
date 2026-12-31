@@ -33,14 +33,16 @@ class _AdversarialRepo:
         self.updated: list[str] = []
         self.deleted: list[str] = []
 
-    def create_person(self, person: Person) -> None:
-        pass
+    def create_person(self, person: Person) -> Person:
+        return person
 
-    def update_person(self, person: Person) -> None:
+    def update_person(self, person: Person) -> Person:
         self.updated.append(person.username)
+        return person
 
-    def delete_person(self, person: Person) -> None:
+    def delete_person(self, person: Person) -> Person:
         self.deleted.append(person.username)
+        return person
 
 
 class _FakeExtractor:
@@ -51,8 +53,10 @@ class _FakeExtractor:
     def extract_all(self):
         return self.rows
 
-    def extract(self, username: str) -> Person | None:
-        return self.by_username.get(username)
+    def extract(self, username: str) -> Person:
+        if username not in self.by_username:
+            raise InterfaceIExtractorDataError(f"No existe {username}")
+        return self.by_username[username]
 
     def extraction_data_update(self, username: str) -> Person:
         if username not in self.by_username:
@@ -124,7 +128,12 @@ class TestAdversarialPrivilegeEscalation(unittest.TestCase):
         with self.assertRaises(PersonInactiveException):
             UseCaseDetailPersons(ext).execute(actor, "stu_1", Rols.STUDENT)
         with self.assertRaises(PersonInactiveException):
-            UseCaseUpdatePersons(repo, _FakeUpdateValidator(), ext).execute(
+            UseCaseUpdatePersons(
+                repo,
+                # pyrefly: ignore[bad-argument-type]
+                _FakeUpdateValidator(),
+                ext,
+            ).execute(
                 actor, "stu_1", DTOInputUpdateProfile(first_name="Pwned"), Rols.STUDENT
             )
         with self.assertRaises(PersonInactiveException):
@@ -140,7 +149,12 @@ class TestAdversarialPrivilegeEscalation(unittest.TestCase):
         ext = _FakeExtractor(rows)
 
         uc_detail = UseCaseDetailPersons(ext)
-        uc_update = UseCaseUpdatePersons(repo, _FakeUpdateValidator(), ext)
+        uc_update = UseCaseUpdatePersons(
+            repo,
+            # pyrefly: ignore[bad-argument-type]
+            _FakeUpdateValidator(),
+            ext,
+        )
         uc_delete = UseCaseDeletePersons(repo, ext)
 
         roles_map = {p.username: (p, r) for p, r in rows}
@@ -162,22 +176,28 @@ class TestAdversarialPrivilegeEscalation(unittest.TestCase):
             target_p, target_r = roles_map[target_name]
             actor = _Actor(actor_p, actor_r)
 
-            with self.subTest(op="detail", actor=actor_name, target=target_name):
-                with self.assertRaises((PermissionError, DomainError)):
-                    uc_detail.execute(actor, target_p.username, target_r)
+            with (
+                self.subTest(op="detail", actor=actor_name, target=target_name),
+                self.assertRaises((PermissionError, DomainError)),
+            ):
+                uc_detail.execute(actor, target_p.username, target_r)
 
-            with self.subTest(op="update", actor=actor_name, target=target_name):
-                with self.assertRaises((PermissionError, DomainError)):
-                    uc_update.execute(
-                        actor,
-                        target_p.username,
-                        DTOInputUpdateProfile(first_name="Hacked"),
-                        target_r,
-                    )
+            with (
+                self.subTest(op="update", actor=actor_name, target=target_name),
+                self.assertRaises((PermissionError, DomainError)),
+            ):
+                uc_update.execute(
+                    actor,
+                    target_p.username,
+                    DTOInputUpdateProfile(first_name="Hacked"),
+                    target_r,
+                )
 
-            with self.subTest(op="delete", actor=actor_name, target=target_name):
-                with self.assertRaises((PermissionError, DomainError)):
-                    uc_delete.execute(actor, target_p.username, target_r)
+            with (
+                self.subTest(op="delete", actor=actor_name, target=target_name),
+                self.assertRaises((PermissionError, DomainError)),
+            ):
+                uc_delete.execute(actor, target_p.username, target_r)
 
         self.assertEqual(repo.updated, [])
         self.assertEqual(repo.deleted, [])
@@ -191,7 +211,12 @@ class TestAdversarialPrivilegeEscalation(unittest.TestCase):
 
         uc_show = UseCaseShowPersons(ext)
         uc_detail = UseCaseDetailPersons(ext)
-        uc_update = UseCaseUpdatePersons(repo, _FakeUpdateValidator(), ext)
+        uc_update = UseCaseUpdatePersons(
+            repo,
+            # pyrefly: ignore[bad-argument-type]
+            _FakeUpdateValidator(),
+            ext,
+        )
         uc_delete = UseCaseDeletePersons(repo, ext)
 
         for step in range(200):

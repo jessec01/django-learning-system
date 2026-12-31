@@ -9,11 +9,11 @@ SRC_PATH = str(PROJECT_ROOT / "src")
 if SRC_PATH not in sys.path:
     sys.path.insert(0, SRC_PATH)
 
-from backend.infrastructure.errors import (  # noqa: E402
+from backend.infrastructure.errors import (
     InfrastructureError,
     ServerConfigError,
 )
-from backend.infrastructure.server import (  # noqa: E402
+from backend.infrastructure.server import (
     DEFAULT_SETTINGS_MODULE,
     ServerConfig,
     load_server_application,
@@ -71,9 +71,11 @@ class TestServerConfig(unittest.TestCase):
         with self.assertRaises(ServerConfigError):
             ServerConfig(interface="fastcgi")
 
-        with patch.dict(os.environ, {"SERVER_PORT": "not_a_port"}, clear=True):
-            with self.assertRaises(InfrastructureError):
-                ServerConfig.from_env()
+        with (
+            patch.dict(os.environ, {"SERVER_PORT": "not_a_port"}, clear=True),
+            self.assertRaises(InfrastructureError),
+        ):
+            ServerConfig.from_env()
 
 
 if __name__ == "__main__":

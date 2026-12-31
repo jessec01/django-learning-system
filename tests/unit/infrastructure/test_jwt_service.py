@@ -1,7 +1,7 @@
 import os
 import sys
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import django
@@ -16,14 +16,14 @@ if SRC_PATH not in sys.path:
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "backend.infrastructure.config.settings")
 django.setup()
 
-from backend.infrastructure.errors import (  # noqa: E402
+from backend.infrastructure.errors import (
     ExternalServiceError,
     JWTConfigurationError,
     JWTExpiredError,
     JWTGenerationError,
     JWTValidationError,
 )
-from backend.infrastructure.external_services import JWTConfig, JWTService  # noqa: E402
+from backend.infrastructure.external_services import JWTConfig, JWTService
 
 
 class TestJWTService(unittest.TestCase):
@@ -82,7 +82,7 @@ class TestJWTService(unittest.TestCase):
         )
         service = JWTService(config=config)
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         expired_token = jwt.encode(
             {
                 "token_type": "access",

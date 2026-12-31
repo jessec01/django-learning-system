@@ -2,7 +2,7 @@ import os
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import django
@@ -17,10 +17,10 @@ if SRC_PATH not in sys.path:
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "backend.infrastructure.config.settings")
 django.setup()
 
-from backend.domain.entities.person import Person  # noqa: E402
-from backend.infrastructure.database.models import PersonModel  # noqa: E402
-from backend.infrastructure.errors import MapperError, PersonMapperError  # noqa: E402
-from backend.infrastructure.mapper import PersonMapper  # noqa: E402
+from backend.domain.entities.person import Person
+from backend.infrastructure.database.models import PersonModel
+from backend.infrastructure.errors import MapperError, PersonMapperError
+from backend.infrastructure.mapper import PersonMapper
 
 
 class TestPersonMapper(unittest.TestCase):
@@ -137,7 +137,7 @@ class TestPersonMapper(unittest.TestCase):
     def test_persistence_dict_helpers_include_bd_metadata(self) -> None:
         """to_persistence_dict y from_model_to_dict incluyen id, created_at y updated_at."""
         entity = self._build_domain_person("dict_user")
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         payload = PersonMapper.to_persistence_dict(
             entity,
             record_id=42,

@@ -8,15 +8,17 @@ SRC_DIR = str(ROOT_DIR / "src")
 if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
 
-from backend.application.person.dtos.dtoinputregisterperson import DTOInputRegisterPerson
+from backend.application.person.dtos.dtoinputregisterperson import (
+    DTOInputRegisterPerson,
+)
 from backend.application.person.error.identity_error import (
     ApplicationError,
     ApplicationPersonError,
     DTOError,
     DTOInError,
     DTOOutError,
-    InterfaceIExtraerDataLoginError,
     InterfaceIExtractorDataError,
+    InterfaceIExtraerDataLoginError,
     InterfaceIHasherError,
     InterfaceIPasswordComparatorError,
     InterfaceIValidateError,
@@ -59,7 +61,9 @@ class TestExceptionLayersContract(unittest.TestCase):
 
     DOMAIN_DIR = ROOT_DIR / "src" / "backend" / "domain"
     APPLICATION_DIR = ROOT_DIR / "src" / "backend" / "application"
-    GENERIC_BUILTINS = frozenset({"Exception", "ValueError", "TypeError", "RuntimeError", "PermissionError"})
+    GENERIC_BUILTINS = frozenset(
+        {"Exception", "ValueError", "TypeError", "RuntimeError", "PermissionError"}
+    )
 
     def test_domain_exceptions_inherit_strictly_from_domain_error(self):
         domain_classes = (
@@ -108,19 +112,39 @@ class TestExceptionLayersContract(unittest.TestCase):
                 self.assertTrue(issubclass(exc_cls, ApplicationError))
                 self.assertFalse(issubclass(exc_cls, DomainError))
 
-    def test_ast_forbids_generic_raises_and_blind_excepts_in_domain_and_application(self):
+    def test_ast_forbids_generic_raises_and_blind_excepts_in_domain_and_application(
+        self,
+    ):
         violations: list[str] = []
         for layer_dir in (self.DOMAIN_DIR, self.APPLICATION_DIR):
             for py_file in sorted(layer_dir.rglob("*.py")):
-                tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=str(py_file))
+                tree = ast.parse(
+                    py_file.read_text(encoding="utf-8"), filename=str(py_file)
+                )
                 for node in ast.walk(tree):
                     if isinstance(node, ast.Raise) and node.exc is not None:
-                        target = node.exc.func if isinstance(node.exc, ast.Call) else node.exc
-                        if isinstance(target, ast.Name) and target.id in self.GENERIC_BUILTINS:
-                            violations.append(f"{py_file.relative_to(ROOT_DIR)}:{node.lineno} raise {target.id}")
-                    elif isinstance(node, ast.ExceptHandler):
-                        if node.type is None or (isinstance(node.type, ast.Name) and node.type.id == "Exception"):
-                            violations.append(f"{py_file.relative_to(ROOT_DIR)}:{node.lineno} except Exception")
+                        target = (
+                            node.exc.func
+                            if isinstance(node.exc, ast.Call)
+                            else node.exc
+                        )
+                        if (
+                            isinstance(target, ast.Name)
+                            and target.id in self.GENERIC_BUILTINS
+                        ):
+                            violations.append(
+                                f"{py_file.relative_to(ROOT_DIR)}:{node.lineno} raise {target.id}"
+                            )
+                    elif isinstance(node, ast.ExceptHandler) and (
+                        node.type is None
+                        or (
+                            isinstance(node.type, ast.Name)
+                            and node.type.id == "Exception"
+                        )
+                    ):
+                        violations.append(
+                            f"{py_file.relative_to(ROOT_DIR)}:{node.lineno} except Exception"
+                        )
 
         self.assertEqual(
             violations,
@@ -131,21 +155,21 @@ class TestExceptionLayersContract(unittest.TestCase):
 
     def test_runtime_exception_bubbling_preserves_layer_identity(self):
         class _DummyRepo:
-            def create_person(self, person):
-                pass
+            def create_person(self, person: Person) -> Person:
+                return person
 
-            def update_person(self, person):
-                pass
+            def update_person(self, person: Person) -> Person:
+                return person
 
-            def delete_person(self, person):
-                pass
+            def delete_person(self, person: Person) -> Person:
+                return person
 
         class _DummyHasher:
-            def validate_password(self, pw):
+            def validate_password(self, password: str) -> bool:
                 return True
 
-            def hash_password(self, pw):
-                return f"h::{pw}"
+            def hash_password(self, password: str) -> str:
+                return f"h::{password}"
 
         class _PassThroughValidator:
             def validate_value(self, dto):
@@ -158,9 +182,18 @@ class TestExceptionLayersContract(unittest.TestCase):
                 return True
 
         # 1. Error de dominio (VO) burbujea como DomainError desde UseCase
-        uc_reg = RegisterPersonUseCase(_DummyRepo(), _DummyHasher(), _PassThroughValidator())
+        uc_reg = RegisterPersonUseCase(
+            _DummyRepo(),
+            _DummyHasher(),
+            # pyrefly: ignore[bad-argument-type]
+            _PassThroughValidator(),
+        )
         with self.assertRaises(ValueObjectException) as vo_ctx:
-            uc_reg.execute(DTOInputRegisterPerson("Jesse", "Castillo", "jcastillo", "j@ex.com", "Strong123", "123"))
+            uc_reg.execute(
+                DTOInputRegisterPerson(
+                    "Jesse", "Castillo", "jcastillo", "j@ex.com", "Strong123", "123"
+                )
+            )
         self.assertIsInstance(vo_ctx.exception, DomainError)
         self.assertNotIsInstance(vo_ctx.exception, ApplicationError)
 
@@ -176,7 +209,9 @@ class TestExceptionLayersContract(unittest.TestCase):
 
         owner = Person("owner", "Owner", "One", "o@ex.com", "+584241234567", "h")
         for uc in (
+            # pyrefly: ignore[bad-argument-type]
             UseCaseDetailPersons(_EmptyExtractor()),
+            # pyrefly: ignore[bad-argument-type]
             UseCaseDeletePersons(_DummyRepo(), _EmptyExtractor()),
         ):
             with self.assertRaises(InterfaceIExtractorDataError) as app_ctx:
@@ -190,4 +225,6 @@ class TestExceptionLayersContract(unittest.TestCase):
         # 3. Error de autorización en Domain Service debe heredar de DomainError (no PermissionError genérico)
         auth = AuthorizeDomainService()
         with self.assertRaises(DomainError):
-            auth.authorize(owner, Rols.STUDENT, ResourcePermissions.PERSON, Actions.DELETE)
+            auth.authorize(
+                owner, Rols.STUDENT, ResourcePermissions.PERSON, Actions.DELETE
+            )

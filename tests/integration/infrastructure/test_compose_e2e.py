@@ -2,7 +2,7 @@ import os
 import subprocess
 import time
 import unittest
-import urllib
+import urllib.error
 from typing import ClassVar
 from urllib import request
 

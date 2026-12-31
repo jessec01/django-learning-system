@@ -57,6 +57,7 @@ class TestDjangoConfigAndErrors(unittest.TestCase):
             ),
         ):
             import importlib
+
             from backend.infrastructure.config import settings
 
             importlib.reload(settings)

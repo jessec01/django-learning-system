@@ -132,8 +132,10 @@ class TestAdversarialPersonElo(unittest.TestCase):
         """
         person = self._register_person()
         with self.assertRaises(AttributeError):
+            # pyrefly: ignore[read-only]
             person.is_active = False
         with self.assertRaises(AttributeError):
+            # pyrefly: ignore[read-only]
             person.is_visible = False
 
         with self.assertRaises(DomainError):

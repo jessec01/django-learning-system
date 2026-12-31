@@ -145,6 +145,11 @@ class FictionPersonUseCases:
             password=dto.password,
         )
         # 2. Construcción de Entidad (dispara EntityException si falla invariante de entidad)
+        assert vo.first_name is not None
+        assert vo.last_name is not None
+        assert vo.email is not None
+        assert vo.phone is not None
+        assert vo.password is not None
         person = Person(
             username=dto.username,
             first_name=vo.first_name,
@@ -265,7 +270,7 @@ class TestDomainUseCasesIntegration(unittest.TestCase):
             ),
         )
         found = self.uc.search_person(logged, "jcastillo")
-        self.assertIsNotNone(found)
+        assert found is not None
         self.assertEqual(found.first_name, created.first_name)
 
         # Update del perfil de la sesión ficticia y del perfil existente
@@ -294,11 +299,13 @@ class TestDomainUseCasesIntegration(unittest.TestCase):
             ),
         )
         updated_jesse = self.uc.search_person(logged, "jcastillo")
+        assert updated_jesse is not None
         self.assertEqual(updated_jesse.email, "new_jesse@example.com")
 
         deleted = self.uc.delete_person(logged, "jcastillo")
         self.assertFalse(deleted.is_visible)
         persisted = self.uc.search_person(logged, "jcastillo")
+        assert persisted is not None
         self.assertFalse(persisted.is_visible)
 
     # ------------------------------------------------------------------
@@ -413,6 +420,7 @@ class TestDomainUseCasesIntegration(unittest.TestCase):
                 ),
             )
         persisted = self.repo.get_by_username("gperozo")
+        assert persisted is not None
         self.assertEqual(persisted.first_name, "Gregory")
         self.assertEqual(persisted.email, "gregory@example.com")
 
@@ -435,6 +443,7 @@ class TestDomainUseCasesIntegration(unittest.TestCase):
                 ),
             )
         persisted_after = self.repo.get_by_username("gperozo")
+        assert persisted_after is not None
         self.assertEqual(persisted_after.first_name, "Gregory")
         self.assertFalse(persisted_after.is_visible)
 

@@ -59,8 +59,10 @@ class TestAdversarialLoginUniform(unittest.TestCase):
             credentials.append((email, username, raw_pw))
 
         uc = LoginPersonUseCase(
+            # pyrefly: ignore[bad-argument-type]
             extractor_data=ExtraerDataLoginAdapter(records=records),
             password_comparator=PasswordComparator(),
+            # pyrefly: ignore[bad-argument-type]
             validator_person=PersonLoginValidator(),
         )
 

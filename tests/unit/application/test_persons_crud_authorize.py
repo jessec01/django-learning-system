@@ -11,6 +11,7 @@ from backend.application.person.dtos.dtoinputupdateprofile import DTOInputUpdate
 from backend.application.person.dtos.dtooutputupdateprofile import (
     DTOOutputUpdateProfile,
 )
+from backend.application.person.error import InterfaceIExtractorDataError
 from backend.application.person.use_cases.delete_persons import UseCaseDeletePersons
 from backend.application.person.use_cases.detail_persons import UseCaseDetailPersons
 from backend.application.person.use_cases.show_persons import UseCaseShowPersons
@@ -38,8 +39,10 @@ class _FakeDetailExtractor:
     def __init__(self, mapping: dict[str, Person]) -> None:
         self.mapping = mapping
 
-    def extract(self, username: str) -> Person | None:
-        return self.mapping.get(username)
+    def extract(self, username: str) -> Person:
+        if username not in self.mapping:
+            raise InterfaceIExtractorDataError(f"No existe {username}")
+        return self.mapping[username]
 
     def extraction_data_update(self, username: str) -> Person:
         return self.mapping[username]
@@ -50,14 +53,16 @@ class _FakeRepo:
         self.updated: list[Person] = []
         self.deleted: list[Person] = []
 
-    def create_person(self, person: Person) -> None:
-        pass
+    def create_person(self, person: Person) -> Person:
+        return person
 
-    def update_person(self, person: Person) -> None:
+    def update_person(self, person: Person) -> Person:
         self.updated.append(person)
+        return person
 
-    def delete_person(self, person: Person) -> None:
+    def delete_person(self, person: Person) -> Person:
         self.deleted.append(person)
+        return person
 
 
 class _FakeUpdateValidator:
@@ -154,6 +159,7 @@ class TestPersonsCrudAuthorize(unittest.TestCase):
         repo = _FakeRepo()
         uc = UseCaseUpdatePersons(
             repository=repo,
+            # pyrefly: ignore[bad-argument-type]
             validator_input=_FakeUpdateValidator(),
             extractor=_FakeDetailExtractor({"owner1": owner, "stu1": stu}),
         )
@@ -175,6 +181,7 @@ class TestPersonsCrudAuthorize(unittest.TestCase):
         repo = _FakeRepo()
         uc = UseCaseUpdatePersons(
             repository=repo,
+            # pyrefly: ignore[bad-argument-type]
             validator_input=_FakeUpdateValidator(),
             extractor=_FakeDetailExtractor({"owner1": owner, "sa1": sa, "stu1": stu}),
         )

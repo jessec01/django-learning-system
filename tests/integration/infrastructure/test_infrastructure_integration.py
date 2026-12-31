@@ -16,17 +16,17 @@ if SRC_PATH not in sys.path:
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "backend.infrastructure.config.settings")
 django.setup()
 
-from backend.domain.entities.person import Person  # noqa: E402
-from backend.domain.service.roles import ResourcePermissions, Rols  # noqa: E402
-from backend.infrastructure.database.models import (  # noqa: E402
+from backend.domain.entities.person import Person
+from backend.domain.service.roles import ResourcePermissions, Rols
+from backend.infrastructure.database.models import (
     PersonModel,
     PersonRoleModel,
     RoleModel,
     RolePermissionModel,
 )
-from backend.infrastructure.external_services import JWTService  # noqa: E402
-from backend.infrastructure.mapper import PersonMapper  # noqa: E402
-from backend.infrastructure.server import ServerConfig, load_server_application  # noqa: E402
+from backend.infrastructure.external_services import JWTService
+from backend.infrastructure.mapper import PersonMapper
+from backend.infrastructure.server import ServerConfig, load_server_application
 
 
 class TestInfrastructureIntegration(unittest.TestCase):

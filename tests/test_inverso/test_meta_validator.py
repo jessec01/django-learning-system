@@ -92,16 +92,20 @@ class TestMetaValidator(unittest.TestCase):
         user = Person("jesse", "Jesse", "Castillo", "jesse@example.com", "+584241234567", hasher.hash_password("Correct123!"))
 
         uc_sano = LoginPersonUseCase(
+            # pyrefly: ignore[bad-argument-type]
             extractor_data=ExtraerDataLoginAdapter(records=[user]),
             password_comparator=PasswordComparator(),
+            # pyrefly: ignore[bad-argument-type]
             validator_person=PersonLoginValidator(),
         )
         with self.assertRaises(InterfaceIPasswordComparatorError):
             uc_sano.execute(DTOInputLoginPerson("jesse@example.com", "WrongPass"))
 
         uc_mutante = LoginPersonUseCase(
+            # pyrefly: ignore[bad-argument-type]
             extractor_data=ExtraerDataLoginAdapter(records=[user]),
             password_comparator=MutantAlwaysTrueComparator(),
+            # pyrefly: ignore[bad-argument-type]
             validator_person=PersonLoginValidator(),
         )
         self.assertRaises(

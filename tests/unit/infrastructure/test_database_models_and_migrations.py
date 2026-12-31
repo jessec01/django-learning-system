@@ -16,24 +16,24 @@ if SRC_PATH not in sys.path:
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "backend.infrastructure.config.settings")
 django.setup()
 
-from backend.domain.service.roles import (  # noqa: E402
+from backend.domain.service.roles import (
     Actions,
     LevelPrivilege,
     Permissions,
     ResourcePermissions,
     Rols,
 )
-from backend.infrastructure.database.models import (  # noqa: E402
+from backend.infrastructure.database.models import (
     PermissionModel,
     PersonModel,
     PersonRoleModel,
     RoleModel,
     RolePermissionModel,
 )
-from backend.infrastructure.database.sync_roles import (  # noqa: E402
+from backend.infrastructure.database.sync_roles import (
     sync_domain_roles_and_permissions,
 )
-from backend.infrastructure.errors import DatabaseError  # noqa: E402
+from backend.infrastructure.errors import DatabaseError
 
 
 class TestDatabaseModelsAndMigrations(unittest.TestCase):

@@ -39,8 +39,10 @@ class TestHappyPathLogin(unittest.TestCase):
             password=self.hashed_password,
         )
         self.uc = LoginPersonUseCase(
+            # pyrefly: ignore[bad-argument-type]
             extractor_data=ExtraerDataLoginAdapter(records=[self.user]),
             password_comparator=PasswordComparator(),
+            # pyrefly: ignore[bad-argument-type]
             validator_person=PersonLoginValidator(),
         )
 

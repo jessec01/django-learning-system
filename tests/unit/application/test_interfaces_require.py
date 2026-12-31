@@ -26,7 +26,7 @@ class StrictFakePersonRepo:
         self.created: list[Person] = []
         self.should_fail: bool = False
 
-    def create_person(self, person: Person) -> None:
+    def create_person(self, person: Person) -> Person:
         if not isinstance(person, Person):
             raise TypeError(
                 f"IPersonRepository.create_person() esperaba Person, recibió {type(person).__name__}."
@@ -34,12 +34,13 @@ class StrictFakePersonRepo:
         if self.should_fail:
             raise RuntimeError("Fallo simulado en puerto de persistencia")
         self.created.append(person)
+        return person
 
-    def update_person(self, person: Person) -> None:
-        pass
+    def update_person(self, person: Person) -> Person:
+        return person
 
-    def delete_person(self, person: Person) -> None:
-        pass
+    def delete_person(self, person: Person) -> Person:
+        return person
 
 
 class FakeHasheo:
@@ -133,6 +134,7 @@ class TestInterfacesRequire(unittest.TestCase):
         uc = RegisterPersonUseCase(
             register_repository=repo,
             hasheo=hasheo,
+            # pyrefly: ignore[bad-argument-type]
             validator_person=validator,
         )
         output = uc.execute(dto)
@@ -159,6 +161,7 @@ class TestInterfacesRequire(unittest.TestCase):
         uc = RegisterPersonUseCase(
             register_repository=repo,
             hasheo=hasheo,
+            # pyrefly: ignore[bad-argument-type]
             validator_person=validator,
         )
 

@@ -90,8 +90,10 @@ class AdversarialBusinessRules(unittest.TestCase):
         """
         person = self._make_person()
         with self.assertRaises((AttributeError, TypeError)):
+            # pyrefly: ignore[read-only]
             person.is_active = False
         with self.assertRaises((AttributeError, TypeError)):
+            # pyrefly: ignore[read-only]
             person.is_visible = False
 
     def test_inactivity_shuts_down_session_and_blocks_visibility_and_edits(self):

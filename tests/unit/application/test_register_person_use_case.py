@@ -22,16 +22,19 @@ class FakePersonRepository:
     def get_by_username(self, username: str) -> Person | None:
         return self._storage.get(username)
 
-    def create_person(self, person: Person) -> None:
+    def create_person(self, person: Person) -> Person:
         if not isinstance(person, Person):
             raise TypeError(f"Se esperaba Person, se recibió {type(person).__name__}.")
         self._storage[person.username] = person
+        return person
 
-    def update_person(self, person: Person) -> None:
+    def update_person(self, person: Person) -> Person:
         self._storage[person.username] = person
+        return person
 
-    def delete_person(self, person: Person) -> None:
+    def delete_person(self, person: Person) -> Person:
         self._storage.pop(person.username, None)
+        return person
 
 
 class FakeHasheo:
@@ -67,6 +70,7 @@ class TestRegisterPersonUseCaseUseCase(unittest.TestCase):
         use_case = RegisterPersonUseCase(
             register_repository=repo,
             hasheo=FakeHasheo(),
+            # pyrefly: ignore[bad-argument-type]
             validator_person=FakeValidator(repo),
         )
 
@@ -87,6 +91,7 @@ class TestRegisterPersonUseCaseUseCase(unittest.TestCase):
         self.assertEqual(output.last_name, "Perozo")
 
         saved = repo.get_by_username("gperozo")
+        assert saved is not None
         self.assertIsInstance(saved, Person)
         self.assertTrue(saved.is_active)
         self.assertTrue(saved.is_visible)
@@ -98,6 +103,7 @@ class TestRegisterPersonUseCaseUseCase(unittest.TestCase):
         use_case = RegisterPersonUseCase(
             register_repository=repo,
             hasheo=FakeHasheo(),
+            # pyrefly: ignore[bad-argument-type]
             validator_person=FakeValidator(repo),
         )
 

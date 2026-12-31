@@ -39,18 +39,19 @@ class AdversarialFakeRepo:
     def __init__(self) -> None:
         self.records: list[Person] = []
 
-    def create_person(self, person: Person) -> None:
+    def create_person(self, person: Person) -> Person:
         if not isinstance(person, Person):
             raise TypeError(
                 f"Contrato roto: create_person recibió {type(person).__name__} en vez de Person."
             )
         self.records.append(person)
+        return person
 
-    def update_person(self, person: Person) -> None:
-        pass
+    def update_person(self, person: Person) -> Person:
+        return person
 
-    def delete_person(self, person: Person) -> None:
-        pass
+    def delete_person(self, person: Person) -> Person:
+        return person
 
 
 class AdversarialFakeHasheo:
@@ -96,6 +97,7 @@ class TestAdversarialRegisterPoisson(unittest.TestCase):
         uc = RegisterPersonUseCase(
             register_repository=repo,
             hasheo=AdversarialFakeHasheo(),
+            # pyrefly: ignore[bad-argument-type]
             validator_person=PersonRegisterValidator(existing_records=repo.records),
         )
 
@@ -141,8 +143,14 @@ class TestAdversarialRegisterPoisson(unittest.TestCase):
                 "+584241234567",
             ),
             lambda i: DTOInputRegisterPerson(
-                None, "Type", f"type_{i}", f"t{i}@ex.com", "Secret123!", "+584241234567"
-            ),  # type: ignore[arg-type]
+                # pyrefly: ignore[bad-argument-type]
+                None,
+                "Type",
+                f"type_{i}",
+                f"t{i}@ex.com",
+                "Secret123!",
+                "+584241234567",
+            ),
         ]
 
         # 50 ráfagas con tamaño k ~ Poisson(lambda=4.5) (~225 intentos caóticos)

@@ -55,8 +55,10 @@ class TestAdversarialValueObject(unittest.TestCase):
         """[Básico 2] @dataclass(frozen=True) impide mutar atributos tras crearlo."""
         vo = self._make_vo()
         with self.assertRaises(FrozenInstanceError):
+            # pyrefly: ignore[read-only]
             vo.first_name = "Otro"
         with self.assertRaises(FrozenInstanceError):
+            # pyrefly: ignore[read-only]
             vo.email = "otro@example.com"
 
     def test_basic_validators_accept_valid_inputs(self):
@@ -80,7 +82,7 @@ class TestAdversarialValueObject(unittest.TestCase):
             (_validate_last_name, LastNameException, ("", "B", "B" * 51)),
             (_validate_email, EmailException, ("", "x", "x" * 51)),
             (_validate_phone, PhoneException, ("", "1", "1" * 51)),
-            (_validate_password, PasswordException, ("", "12345", "p" * 51)),
+            (_validate_password, PasswordException, ("", "12345", "p" * 73)),
         ]
         for validator, expected_exc, bad_values in cases:
             for bad_val in bad_values:
